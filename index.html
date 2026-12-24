@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11171b">
+<title>パスワード破壊ゲーム</title>
+<style>
+:root{color-scheme:dark;--bg:#11171b;--panel:#1c252b;--raised:#222d34;--line:#34434b;--text:#eef4f6;--muted:#a1afb7;--accent:#c8f56b;--bad:#ff9b87;--warn:#f5c674;--radius:20px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -180px,#344b37 0,transparent 480px),var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",system-ui,sans-serif;line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,textarea{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button:disabled{cursor:default;opacity:.5}button{border:0}
+.shell{width:min(100%,1040px);margin:0 auto;padding:23px 20px max(32px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 25px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{display:grid;place-items:center;flex-shrink:0;width:42px;height:42px;background:var(--accent);border-radius:12px;color:#14200e;font:900 19px ui-monospace,monospace;box-shadow:0 4px 16px #b9ef5a22;letter-spacing:-3px;padding-right:3px}
+.brand-title{font-size:21px;letter-spacing:-.045em;font-weight:900;margin:0;line-height:1.25}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.ghost{background:none;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700;white-space:nowrap;min-height:42px}
+.ghost:hover{border-color:var(--muted);color:var(--text)}
+main{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0;box-shadow:0 8px 22px #0002}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.eyebrow{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.06em}
+.progress-count{font:800 28px ui-monospace,monospace;color:var(--accent);line-height:1}
+.progress-count span{font-size:16px;color:var(--muted);font-weight:600}
+.progress-track{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;margin:15px 0 11px;height:10px}
+.segment{border-radius:3px;background:#344047;transition:background .2s}
+.segment.passed{background:var(--accent)}.segment.failed{background:var(--bad)}.segment.current{background:var(--warn)}
+.status-line{min-height:22px;color:var(--muted);font-size:13px;font-weight:650}
+.divider{height:1px;background:var(--line);margin:17px 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{padding:11px 10px;background:#141c20;border:1px solid #2c383f;border-radius:12px;min-width:0}
+.stat-label{display:block;color:var(--muted);font-size:11px;font-weight:700}
+.stat-value{display:block;font:800 19px ui-monospace,monospace;margin-top:5px;letter-spacing:-.05em;white-space:nowrap}
+.field-label{display:block;font-size:15px;font-weight:850;margin:0 0 10px}
+.field{border:2px solid #5d7565;background:#10171a;border-radius:15px;padding:12px 12px 9px;transition:border-color .18s,box-shadow .18s}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px #c8f56b12}
+.field.regressed{border-color:var(--bad)}
+.field.won{border-color:var(--accent)}
+textarea{display:block;background:transparent;border:0;outline:none!important;width:100%;resize:vertical;min-height:78px;max-height:220px;padding:3px 0;color:var(--text);font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:23px;font-weight:700;line-height:1.55;overflow-wrap:anywhere;caret-color:var(--accent);letter-spacing:.01em}
+textarea::placeholder{font-family:inherit;font-size:17px;color:#75858e;font-weight:500;letter-spacing:0}
+textarea:disabled{opacity:1;-webkit-text-fill-color:var(--text)}
+.field-footer{display:flex;align-items:center;justify-content:space-between;min-height:36px;margin-top:4px;gap:8px}
+.character-count{font:700 12px ui-monospace,monospace;color:var(--muted)}
+.emoji-helper{background:#29382f;color:var(--accent);border:1px solid #455c3d;min-height:38px;padding:5px 10px;border-radius:9px;font-size:13px;font-weight:750}
+.helper-text{color:var(--muted);font-size:12px;line-height:1.6;margin:10px 0 0}
+.live-clock{display:flex;align-items:center;gap:9px;background:#2c2920;border:1px solid #5c4d2d;border-radius:12px;padding:10px 11px;margin-top:13px;color:var(--warn);font-size:12px;font-weight:700}
+.clock-token{font:900 18px ui-monospace,monospace;min-width:28px}
+.clock-hint{margin-left:auto;white-space:nowrap;font-size:11px}
+.rules-panel{display:flex;flex-direction:column;gap:12px}
+.rules-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.rules-head h2{font-size:17px;margin:0;font-weight:900}
+.rule-count{font-size:12px;color:var(--muted);font-weight:700}
+.challenge{background:#2d2b20;border:1px solid #655936;border-left:4px solid var(--warn);border-radius:15px;padding:16px;min-width:0}
+.rule-kicker{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:850;color:var(--warn);letter-spacing:.04em;margin-bottom:8px}
+.rule-kicker .pill{font:800 11px ui-monospace,monospace;background:#f5c67425;border-radius:5px;padding:3px 6px}
+.challenge h3{font-size:22px;line-height:1.34;font-weight:900;margin:0;overflow-wrap:anywhere}
+.rule-desc{margin:8px 0 0;font-size:13px;line-height:1.55;color:#c1c3b8;overflow-wrap:anywhere}
+.challenge .detail{margin-top:12px}
+.detail{display:inline-block;padding:4px 8px;background:#151a1c;border:1px solid #505448;color:var(--warn);border-radius:6px;font-size:12px;font-weight:700}
+.challenge.complete{background:#253728;border-color:#506a37;border-left-color:var(--accent)}
+.challenge.complete .rule-kicker,.challenge.complete .detail{color:var(--accent)}
+.challenge.complete h3{color:var(--accent)}
+.regression-list{display:grid;gap:8px}
+.group-label{font-size:12px;font-weight:850;color:var(--bad);margin:3px 0 0}
+.rule-card{display:flex;gap:11px;align-items:flex-start;border-radius:12px;padding:12px;background:#282522;border:1px solid #67453e;min-width:0}
+.rule-num{border-radius:8px;min-width:31px;height:31px;display:grid;place-items:center;background:#ff9b8718;color:var(--bad);font:800 13px ui-monospace,monospace;flex-shrink:0}
+.rule-card .rule-body{flex:1;min-width:0}
+.rule-title{font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.rule-meta{font-size:12px;color:#c7aaa4;margin-top:3px;overflow-wrap:anywhere}
+details{border:1px solid #35434a;border-radius:12px;background:#161e22}
+summary{cursor:pointer;padding:12px;color:var(--muted);font-size:13px;font-weight:800;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:47px;touch-action:manipulation}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";font-family:system-ui;font-size:16px;color:var(--muted)}
+details[open]>summary:after{content:"－"}
+#passedList{display:grid;padding:0 12px 10px}
+.passed-row{display:flex;align-items:center;gap:9px;font-size:12px;padding:8px 0;color:#d9e2dc;border-top:1px solid #303b3f}
+.passed-row .tick{color:var(--accent);font-weight:900;flex-shrink:0}
+.passed-row .number{font:700 11px ui-monospace,monospace;color:var(--muted);flex-shrink:0}
+.passed-row .passed-title{min-width:0;overflow-wrap:anywhere}
+.locked{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px;padding:1px 3px}
+.locked-dots{font:900 17px ui-monospace,monospace;letter-spacing:2px;color:#58676d}
+#result{background:linear-gradient(140deg,#283d27,#1b2b26);border:1px solid #63854b;border-radius:15px;padding:18px}
+.result-top{font-size:12px;color:var(--accent);font-weight:850}
+#result h2{font-size:25px;margin:3px 0 8px;letter-spacing:-.035em}
+.result-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}
+.result-stats>div{border:1px solid #4c6349;background:#17251d;padding:10px;border-radius:10px}
+.result-stats strong{display:block;font:850 22px ui-monospace,monospace;color:var(--accent);margin-top:3px}
+.primary{min-height:48px;width:100%;padding:12px 14px;border-radius:12px;background:var(--accent);color:#19230f;font-weight:900;letter-spacing:.02em}
+.primary:hover{background:#d6ff8b}
+.secondary{min-height:45px;width:100%;margin-top:8px;border-radius:12px;background:#19291f;color:var(--text);border:1px solid #587347;font-weight:750}
+#copyNotice{font-size:12px;color:var(--accent);margin:8px 0 0;min-height:18px}
+#shareFallback{font-size:13px;min-height:90px;background:#17251d;border:1px solid #587347;border-radius:8px;padding:8px;margin-top:8px}
+.modal-shade{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#080b0cba;z-index:10;backdrop-filter:blur(5px)}
+.modal{max-width:390px;width:100%;background:var(--panel);padding:22px;border:1px solid #536066;border-radius:20px;box-shadow:0 24px 80px #0009}
+.modal h2{font-size:20px;margin:0 0 8px}
+.modal p{font-size:13px;margin:0 0 17px;color:var(--muted)}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.modal-cancel,.modal-confirm{min-height:46px;border-radius:10px;font-weight:800}
+.modal-cancel{border:1px solid var(--line);background:#192227;color:var(--text)}
+.modal-confirm{background:var(--bad);color:#241611}
+[hidden]{display:none!important}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.shake{animation:shake .28s ease-out}
+@keyframes flash{from{transform:translateY(3px);opacity:.65}to{transform:translateY(0);opacity:1}}
+.new-rule{animation:flash .24s ease-out}
+@media(min-width:760px){.shell{padding:38px 25px 50px}header{margin-bottom:34px}.brand-title{font-size:27px}.brand-mark{width:48px;height:48px}main{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:start;gap:21px}.panel{padding:24px}.rules-panel{min-height:320px}.challenge h3{font-size:24px}textarea{min-height:100px;font-size:26px}}
+@media(max-width:380px){.shell{padding:16px 12px 25px}.panel{padding:15px}.brand-title{font-size:18px}.brand-mark{width:36px;height:36px}.brand-sub{font-size:10px}header{margin-bottom:17px}.ghost{padding:8px;font-size:11px}.stat{padding:8px}.stat-value{font-size:17px}.challenge{padding:13px}.challenge h3{font-size:19px}.clock-hint{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="brand"><div class="brand-mark" aria-hidden="true">#!</div><div><h1 class="brand-title">パスワード破壊ゲーム</h1><div class="brand-sub">条件をすべて突破せよ。</div></div></div>
+  <button class="ghost" id="resetBtn" type="button">↻ やり直す</button>
+</header>
+<main>
+  <section class="panel" aria-label="パスワード入力と進行状況">
+    <div class="row"><span class="eyebrow">突破状況</span><div class="progress-count" id="progressCount">0<span> / 16</span></div></div>
+    <div class="progress-track" id="progressTrack" role="progressbar" aria-label="条件の達成数" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0"></div>
+    <div class="status-line" id="statusLine" role="status" aria-live="polite">まずはパスワードを入力してください。</div>
+    <div class="divider"></div>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">経過時間</span><span class="stat-value" id="elapsed">00:00</span></div>
+      <div class="stat"><span class="stat-label">試行回数</span><span class="stat-value" id="attempts">0</span></div>
+      <div class="stat"><span class="stat-label">違反中</span><span class="stat-value" id="failCount">1</span></div>
+    </div>
+    <div class="divider"></div>
+    <label class="field-label" for="password">パスワード</label>
+    <div class="field" id="field">
+      <textarea id="password" rows="2" maxlength="500" placeholder="ここに入力..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" aria-describedby="inputHint" autofocus></textarea>
+      <div class="field-footer"><span class="character-count" id="charCount">0 文字</span><button id="emojiBtn" type="button" class="emoji-helper" hidden></button></div>
+    </div>
+    <p class="helper-text" id="inputHint">入力変更1回＝1試行。実際のパスワードは入力しないでください。</p>
+    <div class="live-clock" id="liveClock" hidden><span>時刻コード</span><span class="clock-token" id="clockToken"></span><span class="clock-hint" id="clockHint"></span></div>
+  </section>
+  <section class="panel rules-panel" aria-label="ルール">
+    <div class="rules-head"><h2>ルール</h2><span class="rule-count" id="ruleCount">1 / 16 公開済み</span></div>
+    <div class="challenge" id="challenge" aria-live="polite">
+      <div class="rule-kicker"><span class="pill" id="challengeNumber">01</span><span id="challengeLabel">現在の条件</span></div>
+      <h3 id="challengeTitle">5文字以上</h3>
+      <p class="rule-desc" id="challengeDesc">パスワードは5文字以上にしてください。</p>
+      <div class="detail" id="challengeDetail">現在 0文字</div>
+    </div>
+    <div id="result" hidden>
+      <div class="result-top">ALL CONDITIONS SATISFIED</div>
+      <h2>完全突破！</h2>
+      <div>16の条件をすべてクリアしました。</div>
+      <div class="result-stats">
+        <div><span class="stat-label">クリアタイム</span><strong id="finalTime">00:00</strong></div>
+        <div><span class="stat-label">試行回数</span><strong id="finalAttempts">0</strong></div>
+      </div>
+      <button id="copyBtn" class="primary" type="button">結果をコピー</button>
+      <textarea id="shareFallback" aria-label="コピー用の結果テキスト" readonly hidden></textarea>
+      <p id="copyNotice" role="status"></p>
+      <button id="againBtn" class="secondary" type="button">別のルールに挑戦</button>
+    </div>
+    <div class="regression-list" id="regressionList" aria-label="違反中の過去の条件"></div>
+    <details id="passedDetails">
+      <summary><span id="passedSummary">達成済み 0件</span></summary>
+      <div id="passedList"></div>
+    </details>
+    <div class="locked" id="locked"><span class="locked-dots" aria-hidden="true">•••</span><span id="lockedText">未解放の条件：15件</span></div>
+  </section>
+</main>
+</div>
+<div id="resetModal" class="modal-shade" role="presentation" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetDesc">
+    <h2 id="resetTitle">最初からやり直しますか？</h2>
+    <p id="resetDesc">今の入力と達成状況が消え、新しい条件でゲームを開始します。</p>
+    <div class="modal-actions"><button class="modal-cancel" id="cancelReset" type="button">続ける</button><button class="modal-confirm" id="confirmReset" type="button">やり直す</button></div>
+  </div>
+</div>
+<noscript><p style="padding:20px">このゲームを遊ぶにはJavaScriptを有効にしてください。</p></noscript>
+<script>
+(() => {
+  "use strict";
+  const TOTAL = 16;
+  const $ = id => document.getElementById(id);
+  const input = $("password"), field = $("field");
+  const weekdays = ["sun","mon","tue","wed","thu","fri","sat"];
+  const romanChoices = ["IV","VI","IX","XI"];
+  const emojiChoices = ["🧨","🚀","🔥","👾","🐙","💎"];
+  const symbolChoices = ["#","@","!","%","&"];
+  const segmenter = typeof Intl !== "undefined" && typeof Intl.Segmenter === "function" ? new Intl.Segmenter("ja",{granularity:"grapheme"}) : null;
+  const chars = str => segmenter ? Array.from(segmenter.segment(str),part => part.segment) : Array.from(str);
+  const sumDigits = str => Array.from(str.match(/[0-9]/g) || []).reduce((sum,n)=>sum+Number(n),0);
+  const pick = array => array[Math.floor(Math.random()*array.length)];
+  const pad = n => String(n).padStart(2,"0");
+  const nowContext = (d=new Date()) => ({
+    weekday:weekdays[d.getDay()],
+    date:d.toLocaleDateString("ja-JP",{month:"numeric",day:"numeric",weekday:"short"}),
+    code:"m"+(d.getMinutes()%10),
+    minuteLeft:60-d.getSeconds()
+  });
+  const formatTime = ms => {
+    const s=Math.max(0,Math.floor(ms/1000));
+    return [pad(Math.floor(s/60)),pad(s%60)].join(":");
+  };
+  let config, rules, unlocked, value, startAt, finishAt, attempts, won, previousPass, lastRenderKey, resetFocus, composing=false, previousContext;
+  const segments = Array.from({length:TOTAL},()=> {
+    const el=document.createElement("div");el.className="segment";el.setAttribute("aria-hidden","true");$("progressTrack").append(el);return el;
+  });
+  function buildRules(c){
+    return [
+      {title:()=> "5文字以上",desc:()=> "パスワードは5文字以上にしてください。",test:p=>chars(p).length>=5,detail:p=>"現在 "+chars(p).length+"文字"},
+      {title:()=> "英大文字を含める",desc:()=> "A〜Zの英大文字を最低1文字使ってください。",test:p=>/[A-Z]/.test(p)},
+      {title:()=> "数字を含める",desc:()=> "0〜9の数字を最低1つ使ってください。",test:p=>/[0-9]/.test(p)},
+      {title:()=> "記号を入れる",desc:()=> "!, @, #, $, %, ^, &, *, ?, +, - のいずれかを含めてください。",test:p=>/[!@#$%^&*?+\-]/.test(p)},
+      {title:()=> "数字の合計を "+c.sum+" にする",desc:()=> "パスワード内のすべての数字を1桁ずつ足してください。例：18 は 1＋8＝9。",test:p=>sumDigits(p)===c.sum,detail:p=>"現在の合計 "+sumDigits(p)+" / "+c.sum},
+      {title:x=>"今日の曜日「"+x.weekday+"」を含める",desc:x=>x.date+"。指定の英小文字3文字を、そのまま入れてください。",test:(p,x)=>p.includes(x.weekday)},
+      {title:()=> "ローマ数字「"+c.roman+"」を含める",desc:()=> "大文字のローマ数字を、順番どおりに並べてください。",test:p=>p.includes(c.roman)},
+      {title:()=> "指定の絵文字 "+c.emoji+" を入れる",desc:()=> "入力欄の絵文字ボタンからも追加できます。",test:p=>chars(p).includes(c.emoji)},
+      {title:()=> "空白と Q を禁止",desc:()=> "スペース、改行、タブ、および q・Q を使わないでください。",test:p=>!/[\s\u200BqQ]/u.test(p)},
+      {title:x=>"時刻コード「"+x.code+"」を含める",desc:()=> "m の直後に現在の分の一の位。毎分変わります。数字の合計も守ってください。",test:(p,x)=>p.includes(x.code),detail:(_p,x)=>"次の更新まで "+x.minuteLeft+"秒"},
+      {title:()=> "最初の文字を「"+c.symbol+"」にする",desc:()=> "パスワードの先頭を指定された記号にしてください。",test:p=>chars(p)[0]===c.symbol},
+      {title:()=> "最後の文字を "+c.emoji+" にする",desc:()=> "指定の絵文字をパスワードの一番最後に置いてください。",test:p=>chars(p).at(-1)===c.emoji},
+      {title:x=>"曜日とローマ数字をつなげる",desc:x=>"「"+x.weekday+c.roman+"」の形で、間に何も入れずに並べてください。",test:(p,x)=>p.includes(x.weekday+c.roman)},
+      {title:()=> "ちょうど18文字にする",desc:()=> "絵文字も1文字として、パスワード全体を18文字ぴったりにしてください。",test:p=>chars(p).length===18,detail:p=>"現在 "+chars(p).length+" / 18文字"},
+      {title:()=> "同じ文字を連続させない",desc:()=> "隣り合う文字はすべて別にしてください。例：AA や 11 は禁止です。",test:p=>{const a=chars(p);return a.every((v,i)=>i===0||a[i-1]!==v)}},
+      {title:()=> "最後の3文字を「"+c.symbol+"0"+c.emoji+"」にする",desc:()=> "先頭と同じ記号、数字の0、指定の絵文字で締めくくってください。他の条件もすべて満たす必要があります。",test:p=>p.endsWith(c.symbol+"0"+c.emoji)}
+    ];
+  }
+  function newGame(focus=false) {
+    config={sum:23+Math.floor(Math.random()*6),roman:pick(romanChoices),emoji:pick(emojiChoices),symbol:pick(symbolChoices)};
+    rules=buildRules(config);unlocked=1;value="";startAt=null;finishAt=null;attempts=0;won=false;previousPass=[];lastRenderKey="";previousContext=nowContext();composing=false;
+    input.disabled=false;input.value="";field.classList.remove("shake","regressed","won");
+    $("result").hidden=true;$("copyNotice").textContent="";$("shareFallback").hidden=true;$("shareFallback").value="";
+    $("passedDetails").open=false;$("emojiBtn").textContent=config.emoji+" を追加";
+    render(previousContext);
+    updateStats();
+    if(focus)input.focus();
+  }
+  function updateStats(){
+    $("elapsed").textContent=formatTime(startAt===null?0:(finishAt??performance.now())-startAt);
+    $("attempts").textContent=String(attempts);
+  }
+  function checkText(){
+    if(won||composing)return;
+    const next=input.value;
+    if(next!==value){
+      value=next;
+      if(startAt===null)startAt=performance.now();
+      attempts++;
+    }
+    render(nowContext());
+    updateStats();
+  }
+  function render(ctx){
+    if(won)return;
+    const initialUnlocked=unlocked;
+    const tests=rules.map(r=>r.test(value,ctx));
+    // 新しい条件は、それまでの全条件が満たされたときにのみ解放する。
+    while(unlocked<TOTAL && tests.slice(0,unlocked).every(Boolean))unlocked++;
+    const visible=tests.slice(0,unlocked);
+    const satisfied=visible.filter(Boolean).length;
+    const failures=visible.reduce((a,ok,i)=>ok?a:(a.push(i),a),[]);
+    const regressions=failures.filter(i=>i<unlocked-1);
+    const regressed=tests.some((ok,i)=>i<initialUnlocked&&previousPass[i]===true&&!ok);
+    previousPass=visible.slice();
+    const done=unlocked===TOTAL && satisfied===TOTAL;
+    field.classList.toggle("regressed",regressions.length>0);
+    if(regressed){field.classList.remove("shake");void field.offsetWidth;field.classList.add("shake")}
+    segments.forEach((seg,i)=>{
+      seg.className="segment"+(i>=unlocked?"":tests[i]?" passed":i===unlocked-1?" current":" failed");
+    });
+    $("progressCount").firstChild.nodeValue=String(satisfied);
+    $("progressTrack").setAttribute("aria-valuenow",satisfied);
+    $("ruleCount").textContent=unlocked+" / "+TOTAL+" 公開済み";
+    $("failCount").textContent=String(failures.length);
+    $("charCount").textContent=chars(value).length+" 文字";
+    const status=done?"全16条件を突破！":regressions.length?regressions.length+"件の以前の条件が崩れています。":unlocked>initialUnlocked?"新しい条件が解放されました。":visible.at(-1)?"以前の条件を直してください。":"現在の条件に挑戦中";
+    if($("statusLine").textContent!==status)$("statusLine").textContent=status;
+    $("emojiBtn").hidden=unlocked<8||done;
+    $("liveClock").hidden=unlocked<10||done;
+    if(unlocked>=10){$("clockToken").textContent=ctx.code;$("clockHint").textContent="あと "+ctx.minuteLeft+"秒で更新"}
+    $("locked").hidden=unlocked===TOTAL;
+    $("lockedText").textContent="未解放の条件："+(TOTAL-unlocked)+"件";
+    const active=rules[unlocked-1];
+    const currentTitle=active.title(ctx);
+    const challenge=$("challenge");
+    challenge.classList.toggle("complete",visible.at(-1));
+    if(unlocked!==initialUnlocked){challenge.classList.remove("new-rule");void challenge.offsetWidth;challenge.classList.add("new-rule")}
+    const label=done?"最終条件クリア":visible.at(-1)?"現在の条件・達成":"現在の条件";
+    $("challengeNumber").textContent=pad(unlocked);
+    $("challengeLabel").textContent=label;
+    $("challengeTitle").textContent=currentTitle;
+    $("challengeDesc").textContent=active.desc(ctx);
+    const currentDetail=active.detail?.(value,ctx);
+    $("challengeDetail").hidden=!currentDetail;
+    $("challengeDetail").textContent=currentDetail||"";
+    // タイマーの秒表示だけで一覧を作り直さない。
+    const renderKey=JSON.stringify([unlocked,visible,value,ctx.weekday,ctx.code]);
+    if(renderKey!==lastRenderKey){
+      lastRenderKey=renderKey;
+      renderRegressions(regressions,ctx);
+      renderPassed(visible,ctx);
+    }
+    previousContext=ctx;
+    if(done)win();
+  }
+  function renderRegressions(indices,ctx){
+    const root=$("regressionList");root.replaceChildren();
+    if(!indices.length)return;
+    const heading=document.createElement("div");heading.className="group-label";heading.textContent="違反中の以前の条件";root.append(heading);
+    for(const i of indices){
+      const rule=rules[i];
+      const row=document.createElement("div");row.className="rule-card";
+      const num=document.createElement("div");num.className="rule-num";num.textContent=pad(i+1);
+      const body=document.createElement("div");body.className="rule-body";
+      const title=document.createElement("div");title.className="rule-title";title.textContent=rule.title(ctx);
+      const meta=document.createElement("div");meta.className="rule-meta";meta.textContent=rule.detail?.(value,ctx)||rule.desc(ctx);
+      body.append(title,meta);row.append(num,body);root.append(row);
+    }
+  }
+  function renderPassed(visible,ctx){
+    const root=$("passedList");root.replaceChildren();
+    const passed=visible.reduce((a,ok,i)=>ok?(a.push(i),a):a,[]);
+    $("passedSummary").textContent="達成済み "+passed.length+"件";
+    $("passedDetails").hidden=passed.length===0;
+    for(const i of passed){
+      const row=document.createElement("div");row.className="passed-row";
+      const icon=document.createElement("span");icon.className="tick";icon.textContent="✓";icon.setAttribute("aria-hidden","true");
+      const number=document.createElement("span");number.className="number";number.textContent=pad(i+1);
+      const title=document.createElement("span");title.className="passed-title";title.textContent=rules[i].title(ctx);
+      row.append(icon,number,title);root.append(row);
+    }
+  }
+  function win(){
+    won=true;finishAt=performance.now();if(startAt===null)startAt=finishAt;
+    input.disabled=true;field.classList.remove("regressed","shake");field.classList.add("won");
+    $("result").hidden=false;
+    $("finalTime").textContent=formatTime(finishAt-startAt);
+    $("finalAttempts").textContent=String(attempts);
+    updateStats();
+    // スマホでは入力キーボードが閉じた後、結果カードを確認できる位置へ。
+    input.blur();
+    requestAnimationFrame(()=>{if(won)$("result").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
+  }
+  function resultText(){
+    return "パスワード破壊ゲーム 完全突破！\nクリア：16/16\nタイム："+formatTime(finishAt-startAt)+"\n試行回数："+attempts+"回";
+  }
+  async function copyResult(){
+    if(!won)return;
+    const text=resultText();
+    try{
+      if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);$("copyNotice").textContent="コピーしました。";return}
+    }catch{}
+    const fallback=$("shareFallback");fallback.value=text;fallback.hidden=false;fallback.focus();fallback.select();fallback.setSelectionRange(0,text.length);
+    let copied=false;
+    try{copied=typeof document.execCommand==="function"&&document.execCommand("copy")}catch{}
+    if(copied){fallback.hidden=true;$("copyBtn").focus();$("copyNotice").textContent="コピーしました。"}
+    else{$("copyNotice").textContent="上のテキストを長押ししてコピーしてください。"}
+  }
+  function openReset(){
+    if(startAt===null&&!value&&!won&&unlocked===1){newGame(true);return}
+    resetFocus=document.activeElement;
+    $("resetModal").hidden=false;
+    $("cancelReset").focus();
+  }
+  function closeReset(restore=true){
+    $("resetModal").hidden=true;
+    if(restore&&resetFocus instanceof HTMLElement)resetFocus.focus();
+  }
+  input.addEventListener("compositionstart",()=>{composing=true});
+  input.addEventListener("compositionend",()=>{composing=false;checkText()});
+  input.addEventListener("input",checkText);
+  $("emojiBtn").addEventListener("pointerdown",e=>e.preventDefault());
+  $("emojiBtn").addEventListener("click",()=>{
+    if(won)return;
+    const start=input.selectionStart??value.length,end=input.selectionEnd??start;
+    if(input.value.length-(end-start)+config.emoji.length>input.maxLength)return;
+    input.setRangeText(config.emoji,start,end,"end");
+    input.focus();checkText();
+  });
+  $("resetBtn").addEventListener("click",openReset);
+  $("againBtn").addEventListener("click",openReset);
+  $("cancelReset").addEventListener("click",()=>closeReset());
+  $("confirmReset").addEventListener("click",()=>{closeReset(false);newGame(true);window.scrollTo({top:0,behavior:"auto"})});
+  $("resetModal").addEventListener("keydown",e=>{
+    if(e.key==="Escape"){e.preventDefault();closeReset();return}
+    if(e.key==="Tab"){e.preventDefault();const to=document.activeElement===$("cancelReset")?$("confirmReset"):$("cancelReset");to.focus()}
+  });
+  $("resetModal").addEventListener("click",e=>{if(e.target===$("resetModal"))closeReset()});
+  $("copyBtn").addEventListener("click",copyResult);
+  // 時刻のルールを使うため、入力していない間も現在時刻を再確認する。
+  function tick(){
+    if(won)return;
+    updateStats();
+    if(!composing){
+      const ctx=nowContext();
+      if(ctx.weekday!==previousContext.weekday||ctx.code!==previousContext.code||ctx.date!==previousContext.date)render(ctx);
+      else if(unlocked>=10&&ctx.minuteLeft!==previousContext.minuteLeft){
+        $("clockHint").textContent="あと "+ctx.minuteLeft+"秒で更新";
+        if(unlocked===10)$("challengeDetail").textContent="次の更新まで "+ctx.minuteLeft+"秒";
+        previousContext=ctx;
+      }
+    }
+  }
+  setInterval(tick,250);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+  window.addEventListener("beforeunload",e=>{
+    if(!won&&value.length){e.preventDefault();e.returnValue=""}
+  });
+  newGame();
+})();
+</script>
+</body>
+</html>
