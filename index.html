@@ -47,6 +47,13 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 @media(min-width:720px){.shell{padding:30px 22px 40px}.brand-mark{width:45px;height:45px}.brand-name{font-size:24px}.hero{padding:25px}.panel{padding:20px}.wide{grid-template-columns:minmax(0,.92fr) minmax(0,1.15fr);align-items:start;gap:15px}.wide .board-col{grid-column:2;grid-row:1/3}.wide .control-panel,.wide .guess-panel{grid-column:1}.board-grid{grid-template-columns:1fr}.evidence-panel{gap:15px}.clue-btn .clue-text{font-size:15px}.key{height:55px}}
 @media(max-width:360px){.shell{padding:15px 10px 24px}.panel{padding:13px}.brand-name{font-size:18px}.status-pair>div{min-width:58px;padding:7px}.status-pair b{font-size:19px}.clue-btn{padding:9px 7px;gap:7px}.private-card p{font-size:16px}.segmented button{padding:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.mode-setting{align-items:center}.mode-setting .segmented button{font-size:12px;padding:8px 10px}
+.lobby{display:grid;gap:12px}.lobby-title{display:flex;align-items:center;justify-content:space-between;gap:8px}.room-id{font:850 13px ui-monospace,monospace;background:#12271c;border:1px solid #496651;color:var(--mint);padding:6px 8px;border-radius:7px}
+.qr-wrap{padding:12px;background:#fff;border-radius:15px;width:min(100%,300px);justify-self:center;display:grid;place-items:center;box-shadow:0 4px 18px #0003}.qr-wrap canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.qr-wrap #qrError{color:#314839;font-size:12px}
+.room-meta{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.room-meta span{padding:5px 8px;background:#172b20;border:1px solid #49624e;color:#d7e4d1;font-size:12px;font-weight:800;border-radius:7px}.lobby-note{padding:12px;background:#243b2c;border:1px solid #57745d;border-radius:10px;font-size:13px;color:#d9e6d8}.lobby-note strong{color:var(--mint)}.lobby .two-actions button{font-size:12px}.copy-status{font-size:12px;color:var(--mint)}.copy-status:empty{display:none}.invite-link{background:#14271d;border:1px solid #3d5b46;border-radius:10px;padding:0 11px}.invite-link summary{font-size:12px;color:#c5d5c4;cursor:pointer;padding:10px 0}.invite-link input{display:block;width:100%;margin:0 0 10px;border:1px solid #496651;background:#0e1e15;border-radius:7px;padding:8px;font:12px ui-monospace,monospace;color:#e3ecd9;min-width:0}
+.joined-seats{display:grid;gap:12px}.seat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.seat{display:flex;align-items:center;gap:8px;justify-content:center;background:#2b4431;border:1px solid #5e7f64;border-radius:10px;min-height:60px;padding:10px 6px}.seat b{font:900 20px ui-monospace,monospace;color:var(--mint)}.seat span{font-size:12px;font-weight:850}.seat:active{background:#54785a}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -69,7 +76,8 @@ const has=(c,d)=>Boolean(c.mask&(1<<d));
 const yesno=b=>b?"含まれている":"含まれていない";
 const pos=i=>["1桁目","2桁目","3桁目","4桁目"][i];
 const half=s=>s===0?"左側2桁":"右側2桁";
-const rand=n=>Math.floor(Math.random()*n);
+let randomSource=Math.random;
+const rand=n=>Math.floor(randomSource()*n);
 const pick=a=>a[rand(a.length)];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const FAMILIES={};let serial=0;
@@ -160,17 +168,186 @@ function deal(puzzle,players){
  return hands
 }
 const app=document.getElementById("app");
-let settings={players:4,minutes:5},G=null,phase="menu",modal=null,generation=0;
+let settings={players:4,minutes:5,mode:"multi"},G=null,phase="menu",modal=null,generation=0;
 const label=i=>"プレイヤー "+(i+1);
 const pad=n=>String(n).padStart(2,"0");
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return pad(Math.floor(s/60))+":"+pad(s%60)};
 const stamp=ms=>{const s=Math.max(0,Math.floor(ms/1000));return pad(Math.floor(s/60))+":"+pad(s%60)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// QR Code Model 2, version 5-L, byte mode. 37 modules + four-module quiet zone.
+// Single Reed-Solomon block: 108 data codewords, 26 error-correction codewords.
+function qrMatrix(message){
+ const bytes=Array.from(message,c=>c.charCodeAt(0));
+ if(bytes.length>106||bytes.some(b=>b>127))throw Error("Invitation URL too long for QR");
+ const size=37,capacity=108*8,bits=[];
+ const push=(value,n)=>{for(let i=n-1;i>=0;i--)bits.push((value>>>i)&1)};
+ push(4,4);push(bytes.length,8);for(const b of bytes)push(b,8);
+ for(let n=Math.min(4,capacity-bits.length);n>0;n--)bits.push(0);
+ while(bits.length%8)bits.push(0);
+ const data=[];for(let i=0;i<bits.length;i+=8){let n=0;for(let j=0;j<8;j++)n=n*2+bits[i+j];data.push(n)}
+ for(let i=0;data.length<108;i++)data.push(i%2?0x11:0xec);
+ const mul=(a,b)=>{let r=0;for(;b;b>>>=1){if(b&1)r^=a;a<<=1;if(a&0x100)a^=0x11d}return r};
+ let poly=[1],power=1;
+ for(let i=0;i<26;i++){
+  const next=Array(poly.length+1).fill(0);
+  for(let j=0;j<poly.length;j++){next[j]^=poly[j];next[j+1]^=mul(poly[j],power)}
+  poly=next;power=mul(power,2)
+ }
+ const block=data.concat(Array(26).fill(0));
+ for(let i=0;i<data.length;i++){const factor=block[i];if(factor)for(let j=0;j<poly.length;j++)block[i+j]^=mul(poly[j],factor)}
+ const words=data.concat(block.slice(data.length)),payload=[];
+ for(const word of words)for(let i=7;i>=0;i--)payload.push((word>>>i)&1);
+ const base=Array.from({length:size},()=>Array(size).fill(false));
+ const reserved=Array.from({length:size},()=>Array(size).fill(false));
+ function set(x,y,v){if(x>=0&&x<size&&y>=0&&y<size){base[y][x]=!!v;reserved[y][x]=true}}
+ for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+ for(const [cx,cy] of [[3,3],[size-4,3],[3,size-4]]){
+  for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const d=Math.max(Math.abs(x),Math.abs(y));set(cx+x,cy+y,d!==2&&d!==4)}
+ }
+ for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)set(30+x,30+y,Math.max(Math.abs(x),Math.abs(y))!==1);
+ function format(mask,put){
+  let header=8|mask,rem=header;
+  for(let i=0;i<10;i++)rem=(rem<<1)^(((rem>>>9)&1)*0x537);
+  const f=((header<<10)|rem)^0x5412,bit=i=>(f>>>i)&1;
+  for(let i=0;i<=5;i++)put(8,i,bit(i));
+  put(8,7,bit(6));put(8,8,bit(7));put(7,8,bit(8));
+  for(let i=9;i<15;i++)put(14-i,8,bit(i));
+  for(let i=0;i<8;i++)put(size-1-i,8,bit(i));
+  for(let i=8;i<15;i++)put(8,size-15+i,bit(i));
+  put(8,size-8,1)
+ }
+ format(0,set);
+ let k=0;
+ for(let right=size-1;right>=1;right-=2){
+  if(right===6)right=5;
+  const upward=((right+1)&2)===0;
+  for(let i=0;i<size;i++){
+   const y=upward?size-1-i:i;
+   for(let j=0;j<2;j++){
+    const x=right-j;
+    if(!reserved[y][x])base[y][x]=!!payload[k++];
+   }
+  }
+ }
+ if(k!==payload.length+7)throw Error("QR data placement");
+ const masks=[
+  (x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,
+  (x,y)=>(Math.floor(y/2)+Math.floor(x/3))%2===0,(x,y)=>(x*y)%2+(x*y)%3===0,
+  (x,y)=>((x*y)%2+(x*y)%3)%2===0,(x,y)=>((x+y)%2+(x*y)%3)%2===0
+ ];
+ function penalty(m){
+  let p=0,dark=0;
+  const line=a=>{
+   let run=1;for(let i=1;i<a.length;i++){if(a[i]===a[i-1])run++;else{if(run>=5)p+=run-2;run=1}}if(run>=5)p+=run-2;
+   for(let i=0;i<=a.length-7;i++){
+    if(a[i]&&!a[i+1]&&a[i+2]&&a[i+3]&&a[i+4]&&!a[i+5]&&a[i+6]){
+     if(i>=4&&a.slice(i-4,i).every(v=>!v))p+=40;
+     if(i+11<=a.length&&a.slice(i+7,i+11).every(v=>!v))p+=40;
+    }
+   }
+  };
+  for(let i=0;i<size;i++){line(m[i]);line(m.map(row=>row[i]))}
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   if(m[y][x])dark++;
+   if(x+1<size&&y+1<size&&m[y][x]===m[y][x+1]&&m[y][x]===m[y+1][x]&&m[y][x]===m[y+1][x+1])p+=3;
+  }
+  p+=Math.floor(Math.abs(dark*100-size*size*50)/(size*size*5))*10;return p;
+ }
+ let best=null,bestCost=Infinity;
+ masks.forEach((mask,i)=>{
+  const m=base.map((row,y)=>row.map((v,x)=>!reserved[y][x]&&mask(x,y)?!v:v));
+  format(i,(x,y,v)=>{m[y][x]=!!v});
+  const score=penalty(m);if(score<bestCost){best=m;bestCost=score}
+ });
+ return best
+}
+function drawRoomQR(canvas,url){
+ if(!canvas)return;
+ const m=qrMatrix(url),scale=8,edge=(m.length+8)*scale;
+ canvas.width=canvas.height=edge;
+ const ctx=canvas.getContext("2d");if(!ctx)return;
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,edge,edge);ctx.fillStyle="#000";
+ m.forEach((row,y)=>row.forEach((dark,x)=>{if(dark)ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale)}))
+}
+
+const PUBLIC_URL="https://password-game.yoshi-shift.workers.dev/";
+const ROOM_VER="1";
+function roomSeed(){
+ let value;
+ if(typeof crypto!=="undefined"&&typeof crypto.getRandomValues==="function")value=crypto.getRandomValues(new Uint32Array(1))[0];
+ else value=Math.floor(Math.random()*0x100000000);
+ return value.toString(16).padStart(8,"0")
+}
+function seeded(seed){
+ let a=parseInt(seed,16)>>>0;
+ return ()=>{
+  a=(a+0x6D2B79F5)>>>0;let x=a;
+  x=Math.imul(x^(x>>>15),x|1);x^=x+Math.imul(x^(x>>>7),x|61);
+  return ((x^(x>>>14))>>>0)/4294967296;
+ }
+}
+function sameRoom(room){
+ const old=randomSource;randomSource=seeded(room.seed);
+ try{const puzzle=generate();return {puzzle,hands:deal(puzzle,room.players)}}finally{randomSource=old}
+}
+function roomURL(room){
+ let base=PUBLIC_URL;
+ if(typeof location!=="undefined"&&/^https?:$/.test(location.protocol))base=location.origin+location.pathname;
+ return base+"#room="+ROOM_VER+"."+room.seed+"."+room.players+"."+room.minutes
+}
+function parseRoom(hash){
+ const m=/^#room=(\d+)\.([0-9a-f]{8})\.([3-8])\.(3|5|7)$/i.exec(hash);
+ if(!m||m[1]!==ROOM_VER)return null;
+ return {seed:m[2].toLowerCase(),players:Number(m[3]),minutes:Number(m[4])}
+}
+function inviteHTML(){
+ const url=roomURL(G.room);
+ return '<main class="narrow fade"><section class="panel lobby"><div class="lobby-title"><h2>みんなを招待する</h2><span class="room-id">'+G.room.seed.toUpperCase()+'</span></div><p class="muted">標準カメラでQRコードを読み取ると、この部屋の参加画面が開きます。</p><div class="qr-wrap"><canvas id="roomQR" role="img" aria-label="この部屋の参加URLを含むQRコード"></canvas><p id="qrError" class="muted" hidden>QRを表示できません。参加リンクをご利用ください。</p></div><div class="room-meta"><span>'+G.players+'人</span><span>'+G.minutes+'分</span><span>偽情報2枚</span></div><div class="lobby-note">代表者は <strong>プレイヤー1</strong> です。他の参加者は <strong>2〜'+G.players+'</strong> の番号を1人ずつ選んでください。</div><div class="two-actions"><button class="alt-btn" data-act="copy">参加リンクをコピー</button><button class="alt-btn" data-act="share">リンクを共有</button></div><div class="copy-status" id="copyStatus" role="status"></div><details class="invite-link"><summary>参加リンクを表示</summary><input id="inviteUrl" type="url" readonly value="'+esc(url)+'" aria-label="参加用URL"></details></section><section class="panel lobby"><h3>開始準備</h3><button class="alt-btn" data-act="host-hint">'+(G.hostReady?"代表者のヒントをもう一度見る":"代表者のヒントを確認する")+'</button><p class="muted">参加者全員がヒントを確認したら、代表者が下のボタンを押してください。参加状況の自動同期はありません。</p><button class="main-btn" data-act="host-ready" '+(!G.hostReady?"disabled":"")+'>準備完了・議論へ</button></section></main>'
+}
+function joinHTML(){
+ return '<main class="narrow fade"><section class="hero panel"><h1>金庫に参加</h1><p class="muted">この部屋の自分の番号を選んでください。代表者と重複しないよう、声を掛け合って決めましょう。</p><div class="room-meta" style="margin-top:13px"><span>部屋 '+G.room.seed.toUpperCase()+'</span><span>'+G.players+'人</span><span>'+G.minutes+'分</span></div></section><section class="panel joined-seats"><h2>あなたの番号</h2><p class="muted">プレイヤー1は代表者です。</p><div class="seat-grid">'+Array.from({length:G.players-1},(_,i)=>'<button class="seat" data-act="join-seat" data-who="'+(i+1)+'"><b>'+String(i+2).padStart(2,"0")+'</b><span>プレイヤー '+(i+2)+'</span></button>').join("")+'</div></section><p class="rules-note">各自の端末でヒントを確認し、議論や解錠はその場で代表者と進めます。自動同期は行いません。</p></main>'
+}
+function joinHintHTML(){
+ if(G.partHidden)return '<main class="narrow fade"><section class="pass panel"><div class="person-mark" aria-hidden="true">'+(G.who+1)+'</div><h2>ヒントを隠しました</h2><p class="muted">代表者と一緒に議論してください。いつでもヒントを再確認できます。</p><button class="main-btn" data-act="part-show">ヒントを再確認</button><button class="alt-btn" data-act="join-back">番号を選び直す</button></section></main>';
+ const hand=G.hands[G.who];
+ return '<main class="narrow fade"><section class="panel"><div class="private-head"><h2>'+label(G.who)+'の手掛かり</h2><span class="caption">'+hand.length+'枚</span></div><p class="muted" style="margin:6px 0 14px">部屋 '+G.room.seed.toUpperCase()+'</p><div class="private-cards">'+hand.map(c=>'<article class="private-card"><span class="clue-num">'+pad(c.no)+'</span><p>'+c.text+'</p></article>').join("")+'</div><p class="rules-note" style="margin-top:12px">正しいかどうかは不明です。自分の情報をみんなに伝えて、協力して解読してください。</p></section><button class="main-btn" data-act="part-hide">確認完了・画面を隠す</button><button class="alt-btn" data-act="join-back">番号を選び直す</button><p class="caption" style="text-align:center">時間・暗号の入力は代表者のスマホで行います。</p></main>'
+}
+function errorRoomHTML(){return '<main class="narrow"><section class="pass panel"><h2>招待リンクを開けません</h2><p class="muted">リンクの形式が正しくないか、バージョンが異なります。代表者のQRコードをもう一度読み取ってください。</p><button class="main-btn" data-act="menu">ホームに戻る</button></section></main>'}
+function buildState(puzzle,hands,players,minutes,mode,room=null){
+ return {puzzle,hands,players,minutes,who:0,mode,room,hostReady:false,partHidden:false,marked:new Set(),guesses:[],entry:"",feedback:"",deadline:0,paused:null,previousPhase:"board",remainingAtEnd:0,result:null}
+}
+function joinFromHash(hash){
+ const room=parseRoom(hash);
+ ++generation;G=null;modal=null;
+ if(!room){show("join-error");return}
+ show("loading");const id=generation;
+ setTimeout(()=>{
+  if(id!==generation)return;
+  const {puzzle,hands}=sameRoom(room);
+  G=buildState(puzzle,hands,room.players,room.minutes,"participant",room);
+  show("join")
+ },30)
+}
+function clearRoomHash(){
+ if(typeof location!=="undefined"&&location.hash.startsWith("#room=")&&typeof history!=="undefined")history.replaceState(null,"",location.pathname+location.search)
+}
+async function inviteAction(share){
+ if(!G||phase!=="lobby")return;
+ const url=roomURL(G.room),status=document.getElementById("copyStatus");
+ try{
+  if(share&&typeof navigator.share==="function"){await navigator.share({title:"偽情報金庫に参加",text:"このリンクを開いて自分の番号を選んでください。",url});return}
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url);if(status)status.textContent="参加リンクをコピーしました。";return}
+ }catch(e){if(e?.name==="AbortError")return}
+ const input=document.getElementById("inviteUrl");if(input){input.closest("details").open=true;input.focus();input.select();input.setSelectionRange(0,input.value.length)}
+ let copied=false;try{copied=document.execCommand("copy")}catch{}
+ if(status)status.textContent=copied?"参加リンクをコピーしました。":"表示されたリンクを長押ししてコピーしてください。"
+}
+
 function header(){return '<header><div class="brand"><span class="brand-icon" aria-hidden="true">F✳</span><div><div class="brand-name">FALSE VAULT</div><div class="brand-jp">偽情報金庫｜協力型暗号推理</div></div></div>'+(phase==="menu"?"":'<button class="ghost" data-act="home">ホーム</button>')+'</header>'}
 function menuHTML(){
  const p=settings.players,each=Math.floor(TOTAL/p),extra=TOTAL%p;
  const distribution=extra?(p-extra)+"人に"+each+"枚、"+extra+"人に"+(each+1)+"枚":"1人あたり"+each+"枚";
- return '<main class="narrow fade"><section class="hero panel"><h1>12枚のヒント。<br><span>うち2枚は偽物。</span></h1><p class="muted">誰も正解を知りません。手掛かりを持ち寄り、制限時間内に4桁の金庫を開けよう。</p><div class="vault-face">'+Array.from({length:4},()=>'<span class="vault-digit">?</span>').join("")+'<span class="safe-dot"></span></div><div class="numbers"><div><b>12</b><span>手掛かり</span></div><div><b>02</b><span>偽情報</span></div><div><b>03</b><span>解錠チャンス</span></div></div></section><section class="settings panel"><h2>ゲーム設定</h2><div class="setting"><span class="setting-label">人数</span><div class="stepper"><button data-act="players" data-delta="-1" aria-label="人数を減らす" '+(p===3?"disabled":"")+'>−</button><strong>'+p+'</strong><button data-act="players" data-delta="1" aria-label="人数を増やす" '+(p===8?"disabled":"")+'>＋</button></div></div><div class="setting"><span class="setting-label">制限時間</span><div class="segmented">'+[3,5,7].map(m=>'<button data-act="minutes" data-min="'+m+'" class="'+(m===settings.minutes?"selected":"")+'">'+m+'分</button>').join("")+'</div></div><div class="distribution">ヒント配布：'+distribution+'</div></section><button class="main-btn" data-act="start">協力ミッションを開始</button><section class="how panel"><h3>遊び方</h3><div class="how-row"><b>1</b><span>スマホを順番に回して、自分のヒントを確認。</span></div><div class="how-row"><b>2</b><span>全員で話し合い、2枚の偽情報を見抜く。数字は0〜9、同じ数字は使われません。</span></div><div class="how-row"><b>3</b><span>正しい10枚を満たす暗号を3回以内に入力。金庫が開けば全員勝利！</span></div></section></main>'
+ return '<main class="narrow fade"><section class="hero panel"><h1>12枚のヒント。<br><span>うち2枚は偽物。</span></h1><p class="muted">誰も正解を知りません。手掛かりを持ち寄り、制限時間内に4桁の金庫を開けよう。</p><div class="vault-face">'+Array.from({length:4},()=>'<span class="vault-digit">?</span>').join("")+'<span class="safe-dot"></span></div><div class="numbers"><div><b>12</b><span>手掛かり</span></div><div><b>02</b><span>偽情報</span></div><div><b>03</b><span>解錠チャンス</span></div></div></section><section class="settings panel"><h2>ゲーム設定</h2><div class="setting mode-setting"><span class="setting-label">遊び方</span><div class="segmented"><button data-act="mode" data-mode="multi" class="'+(settings.mode==="multi"?"selected":"")+'">複数スマホ</button><button data-act="mode" data-mode="single" class="'+(settings.mode==="single"?"selected":"")+'">1台回し</button></div></div><div class="setting"><span class="setting-label">人数</span><div class="stepper"><button data-act="players" data-delta="-1" aria-label="人数を減らす" '+(p===3?"disabled":"")+'>−</button><strong>'+p+'</strong><button data-act="players" data-delta="1" aria-label="人数を増やす" '+(p===8?"disabled":"")+'>＋</button></div></div><div class="setting"><span class="setting-label">制限時間</span><div class="segmented">'+[3,5,7].map(m=>'<button data-act="minutes" data-min="'+m+'" class="'+(m===settings.minutes?"selected":"")+'">'+m+'分</button>').join("")+'</div></div><div class="distribution">ヒント配布：'+distribution+'</div></section><button class="main-btn" data-act="start">'+(settings.mode==="multi"?"QRコードで部屋を作る":"協力ミッションを開始")+'</button><section class="how panel"><h3>遊び方</h3><div class="how-row"><b>1</b><span>各自のスマホで招待QRを読み、番号ごとにヒントを確認。1台回しでも遊べます。</span></div><div class="how-row"><b>2</b><span>全員で話し合い、2枚の偽情報を見抜く。数字は0〜9、同じ数字は使われません。</span></div><div class="how-row"><b>3</b><span>正しい10枚を満たす暗号を3回以内に入力。金庫が開けば全員勝利！</span></div></section></main>'
 }
 function loadingHTML(){return '<main class="narrow"><section class="panel loading"><div class="spinner" aria-hidden="true"></div><h2>暗号を生成中…</h2><p class="muted">正解が1つだけの問題を探しています。</p></section></main>'}
 function progressHTML(){return '<div class="pass-progress" style="--people:'+G.players+'">'+G.hands.map((_,i)=>'<i class="'+(i<G.who?"done":i===G.who?"now":"")+'"></i>').join("")+'</div>'}
@@ -179,7 +356,7 @@ function passHTML(){
 }
 function privateHTML(){
  const hand=G.hands[G.who];
- return '<main class="narrow fade"><section class="panel"><div class="private-head"><h2>'+label(G.who)+'の手掛かり</h2><span class="caption">'+hand.length+'枚</span></div><p class="muted" style="margin:6px 0 14px">正しいかどうかは不明です。後で全員に伝えてください。</p><div class="private-cards">'+hand.map(c=>'<article class="private-card"><span class="clue-num">'+pad(c.no)+'</span><p>'+c.text+'</p></article>').join("")+'</div><p class="rules-note" style="margin-top:12px">全体で偽情報はちょうど2枚。誰かが故意に嘘をつく役職はありません。</p></section><button class="main-btn" data-act="next">確認完了・画面を隠す</button></main>'
+ return '<main class="narrow fade"><section class="panel"><div class="private-head"><h2>'+label(G.who)+'の手掛かり</h2><span class="caption">'+hand.length+'枚</span></div><p class="muted" style="margin:6px 0 14px">正しいかどうかは不明です。後で全員に伝えてください。</p><div class="private-cards">'+hand.map(c=>'<article class="private-card"><span class="clue-num">'+pad(c.no)+'</span><p>'+c.text+'</p></article>').join("")+'</div><p class="rules-note" style="margin-top:12px">全体で偽情報はちょうど2枚。誰かが故意に嘘をつく役職はありません。</p></section><button class="main-btn" data-act="'+(phase==="host-private"?"host-confirm":"next")+'">確認完了・画面を隠す</button></main>'
 }
 function readyHTML(){
  return '<main class="narrow fade"><section class="start-ready panel"><div class="person-mark" aria-hidden="true">✓</div><h2>全員のヒント確認完了</h2><p class="muted">ここから全員で協力して推理する時間です。必要に応じて手掛かり一覧を見返せます。</p><p class="rules-note">偽情報はちょうど2枚。正しい10枚をすべて満たす4桁の暗号を探してください。0から始まってもOK、数字は重複しません。</p><button class="main-btn" data-act="discuss">'+G.minutes+'分の議論を開始</button></section></main>'
@@ -215,8 +392,9 @@ function modalHTML(){
  return '<div class="modal-bg"><section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title">'+(modal==="exit"?'<h2 id="dialog-title">ゲームを終了しますか？</h2><p>今回の手掛かりと進行状況が消えます。</p><div class="two-actions"><button class="alt-btn" data-act="cancel">続ける</button><button class="main-btn danger" data-act="exit">終了する</button></div>':'<h2 id="dialog-title">この暗号で挑戦しますか？</h2><div class="modal-code">'+G.entry+'</div><p>挑戦回数を1回消費します。残り '+(LIMIT-G.guesses.length)+'回。</p><div class="two-actions"><button class="alt-btn" data-act="cancel">戻る</button><button class="main-btn" data-act="confirm">解錠する</button></div>')+'</section></div>'
 }
 function render(){
- const view=phase==="menu"?menuHTML():phase==="loading"?loadingHTML():phase==="pass"?passHTML():phase==="private"?privateHTML():phase==="ready"?readyHTML():phase==="paused"?pauseHTML():phase==="result"?resultHTML():activeHTML();
- app.innerHTML=header()+view+modalHTML()
+ const view=phase==="menu"?menuHTML():phase==="loading"?loadingHTML():phase==="lobby"?inviteHTML():phase==="join"?joinHTML():phase==="join-hint"?joinHintHTML():phase==="join-error"?errorRoomHTML():phase==="pass"?passHTML():phase==="private"||phase==="host-private"?privateHTML():phase==="ready"?readyHTML():phase==="paused"?pauseHTML():phase==="result"?resultHTML():activeHTML();
+ app.innerHTML=header()+view+modalHTML();
+ if(phase==="lobby")try{drawRoomQR(document.getElementById("roomQR"),roomURL(G.room))}catch(e){const canvas=document.getElementById("roomQR"),err=document.getElementById("qrError");if(canvas)canvas.hidden=true;if(err)err.hidden=false}
 }
 function scrollTop(){window.scrollTo({top:0,behavior:"auto"})}
 function show(s){phase=s;render();scrollTop()}
@@ -224,12 +402,19 @@ function start(){
  const id=++generation;modal=null;G=null;show("loading");
  setTimeout(()=>{
   if(id!==generation)return;
-  const puzzle=generate(),hands=deal(puzzle,settings.players);
-  G={puzzle,hands,players:settings.players,minutes:settings.minutes,who:0,marked:new Set(),guesses:[],entry:"",feedback:"",deadline:0,paused:null,previousPhase:"board",remainingAtEnd:0,result:null};
-  show("pass");
+  if(settings.mode==="multi"){
+   const room={seed:roomSeed(),players:settings.players,minutes:settings.minutes};
+   const {puzzle,hands}=sameRoom(room);
+   G=buildState(puzzle,hands,room.players,room.minutes,"multi",room);
+   show("lobby");
+  }else{
+   const puzzle=generate(),hands=deal(puzzle,settings.players);
+   G=buildState(puzzle,hands,settings.players,settings.minutes,"single");
+   show("pass");
+  }
  },30)
 }
-function leave(){generation++;G=null;modal=null;show("menu")}
+function leave(){generation++;G=null;modal=null;clearRoomHash();show("menu")}
 function finish(result){
  if(!G||phase==="result")return;
  G.remainingAtEnd=leftTime();G.result=result;G.entry="";modal=null;show("result")
@@ -276,11 +461,22 @@ app.addEventListener("click",e=>{
  if(a==="home"){if(phase==="result"){leave();return}modal="exit";render();return}
  if(a==="cancel"){modal=null;render();return}
  if(a==="exit"||a==="menu"){leave();return}
+ if(a==="mode"&&phase==="menu"){if(["multi","single"].includes(b.dataset.mode))settings.mode=b.dataset.mode;render();return}
  if(a==="players"&&phase==="menu"){settings.players=Math.max(3,Math.min(8,settings.players+Number(b.dataset.delta)));render();return}
  if(a==="minutes"&&phase==="menu"){const m=Number(b.dataset.min);if([3,5,7].includes(m))settings.minutes=m;render();return}
  if(a==="start"&&["menu","result"].includes(phase)){start();return}
  if(!G)return;
- if(a==="reveal"&&phase==="pass")show("private");
+ if((a==="copy"||a==="share")&&phase==="lobby")inviteAction(a==="share");
+ else if(a==="host-hint"&&phase==="lobby"){G.who=0;show("host-private")}
+ else if(a==="host-confirm"&&phase==="host-private"){G.hostReady=true;show("lobby")}
+ else if(a==="host-ready"&&phase==="lobby"&&G.hostReady)show("ready");
+ else if(a==="join-seat"&&phase==="join"){
+  const who=Number(b.dataset.who);if(who>=1&&who<G.players){G.who=who;G.partHidden=false;show("join-hint")}
+ }
+ else if(a==="part-hide"&&phase==="join-hint"){G.partHidden=true;render()}
+ else if(a==="part-show"&&phase==="join-hint"){G.partHidden=false;render()}
+ else if(a==="join-back"&&phase==="join-hint")show("join");
+ else if(a==="reveal"&&phase==="pass")show("private");
  else if(a==="next"&&phase==="private"){if(G.who+1===G.players)show("ready");else{G.who++;show("pass")}}
  else if(a==="discuss"&&phase==="ready"){G.deadline=Date.now()+G.minutes*60000;show("board")}
  else if(a==="mark"&&["board","guess"].includes(phase)){
@@ -309,8 +505,9 @@ document.addEventListener("keydown",e=>{
 });
 setInterval(checkClock,200);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkClock()});
-window.addEventListener("beforeunload",e=>{if(!["menu","result"].includes(phase)){e.preventDefault();e.returnValue=""}});
-render();
+window.addEventListener("beforeunload",e=>{if(!["menu","result","join","join-hint","join-error"].includes(phase)){e.preventDefault();e.returnValue=""}});
+if(typeof location!=="undefined"&&location.hash.startsWith("#room="))joinFromHash(location.hash);else render();
+window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#room="))joinFromHash(location.hash)});
 })();
 </script>
 </body>
