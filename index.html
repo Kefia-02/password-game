@@ -1,74 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101721">
-<title>暗号ブレイク | CODE BREAK</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111b19">
+<title>偽情報金庫 | FALSE VAULT</title>
 <style>
-:root{color-scheme:dark;--bg:#101721;--panel:#192431;--raised:#223040;--line:#344457;--muted:#a3b3c4;--text:#f0f5fa;--cyan:#86ebd6;--cyan-dark:#193f3a;--amber:#ffbf72;--pink:#fea5ae;--radius:18px}
-*{box-sizing:border-box}
-html{min-height:100%;background:var(--bg)}
-body{margin:0;color:var(--text);background:radial-gradient(ellipse at 50% -160px,#234651 0,transparent 430px),var(--bg);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.5;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}button:disabled{cursor:default}
-.shell{width:min(100%,960px);margin:0 auto;padding:23px 16px max(26px,env(safe-area-inset-bottom))}
-.header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
-.brand{display:flex;gap:10px;align-items:center;min-width:0}.brand-mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--cyan);color:#123a35;flex-shrink:0;font:900 20px ui-monospace,monospace;letter-spacing:-2px}
-.brand-name{font:850 20px/1.05 ui-monospace,monospace;letter-spacing:.025em}.brand-jp{font-size:11px;font-weight:700;color:var(--muted);margin-top:3px}.ghost{border:1px solid var(--line);border-radius:11px;padding:8px 12px;min-height:40px;background:#16212d;color:var(--muted);font-size:12px;font-weight:800}.ghost:active{background:var(--raised)}.ghost:disabled{opacity:.5}
-.panel{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:16px;min-width:0}
-h1,h2,h3,p{margin:0}h2{font-weight:900;font-size:21px;letter-spacing:-.04em}h3{font-size:15px;font-weight:850}
-.muted{color:var(--muted);font-size:12px}.caption{font-size:11px;color:var(--muted);font-weight:750}
-.menu{max-width:640px;margin:auto;display:grid;gap:14px}
-.hero{padding:20px 19px 18px;background:linear-gradient(135deg,#1b3540,#1a2532 75%);border-color:#395968}
-.hero h1{font-size:clamp(27px,6.5vw,40px);letter-spacing:-.055em;line-height:1.15;font-weight:950;margin-bottom:8px}
-.hero p{color:#b4c6d3;font-size:13px;line-height:1.6}
-.demo-title{margin-top:16px;color:#a5bdc8;font-size:11px;font-weight:800}.demo{display:flex;align-items:center;gap:5px;margin:9px 0;flex-wrap:wrap}
-.demo-digit{display:grid;place-items:center;width:37px;height:43px;border:1px solid #627182;background:#14212b;border-radius:9px;font:850 24px/1 ui-monospace,monospace}.demo-digit.exact{color:var(--cyan);background:#153d37;border-color:var(--cyan)}.demo-result{margin-left:5px;display:flex;gap:5px;flex-wrap:wrap}.mode-grid{display:grid;gap:10px}
-.mode-btn{display:flex;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);padding:15px;gap:14px;border-radius:15px;min-height:85px;box-shadow:0 3px 13px #0002}
-.mode-btn.primary-mode{border-color:#4e8f84;background:linear-gradient(110deg,#1d3c3c,#192431)}
-.mode-btn:active{transform:scale(.985)}.mode-icon{width:44px;height:44px;background:#283a4c;border-radius:12px;display:grid;place-items:center;font:850 21px ui-monospace,monospace;flex-shrink:0;color:var(--cyan)}.primary-mode .mode-icon{background:var(--cyan);color:#163b35}.mode-copy{flex:1;min-width:0}.mode-title{display:block;font-size:18px;font-weight:900}.mode-desc{display:block;font-size:12px;color:var(--muted);margin-top:3px}.arrow{font-size:21px;color:#8297a9}
-.rule-legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.clue{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:7px;padding:4px 7px;white-space:nowrap;font-size:11px;font-weight:800;line-height:1.4}
-.clue.exact{background:#193e39;color:var(--cyan);border:1px solid #35776b}.clue.partial{background:#3c3124;color:var(--amber);border:1px solid #785e3d}.clue strong{font:900 16px/1.1 ui-monospace,monospace}
-.rule-copy{margin-top:7px;color:var(--muted);font-size:12px;line-height:1.65}
-.setup,.pass-page,.end-page{max-width:520px;margin:auto}
-.setup-head{margin-bottom:14px}.setup-head p{margin-top:5px}
-.diff-switch{display:flex;border-radius:11px;background:#13202b;border:1px solid var(--line);padding:4px;gap:3px;margin:12px 0}.diff-switch button{flex:1;padding:9px;border-radius:8px;background:transparent;color:var(--muted);font-weight:850;font-size:13px}.diff-switch button.selected{background:var(--cyan);color:#123832}
-.game{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-.game-left,.game-right{display:grid;gap:12px;min-width:0;align-content:start}
-.scoreboard{display:grid;gap:12px}.round-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.round-name{font-size:12px;color:#bbccd7;font-weight:850}.round-num{font:850 26px/1.1 ui-monospace,monospace;color:var(--cyan)}.round-num small{font-size:15px;color:var(--muted)}
-.round-progress{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;height:6px}.round-progress i{border-radius:2px;background:#334456}.round-progress i.used{background:var(--cyan)}.round-progress i.active{background:#b4c9d8}
-.duel-score{display:grid;grid-template-columns:1fr 1fr;gap:7px}.score-player{background:#131e2b;border:1px solid #2d4050;border-radius:12px;padding:10px;min-width:0}.score-player.on{border-color:#5b9c8f;background:#173533}.score-player .name{display:flex;align-items:center;gap:5px;justify-content:space-between;font-size:13px;font-weight:800}.score-player .info{font-size:11px;color:var(--muted);margin-top:5px}.turn-pip{height:7px;width:7px;border-radius:50%;background:var(--cyan)}
-.code-panel{padding:15px}.code-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.code-title{font-weight:900;font-size:16px}.entry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:7px 0 10px}
-.digit-box{height:clamp(53px,15vw,76px);display:grid;place-items:center;background:#101c27;color:var(--text);border:2px solid #34475b;border-radius:12px;font:850 clamp(27px,9vw,41px)/1 ui-monospace,monospace;position:relative}
-.digit-box.filled{border-color:#579d90;color:#e8fff8;background:#182f35}.digit-box.next{border-color:var(--cyan);box-shadow:0 0 0 3px #86ebd619}.digit-box.empty:before{content:"";height:2px;width:15px;border-radius:1px;background:#536678}
-.keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.key{background:#263648;border:1px solid #3b5064;border-radius:11px;height:clamp(41px,11vw,55px);font:780 23px/1 ui-monospace,monospace;box-shadow:0 2px 0 #121b25}
-.key:active:not(:disabled){background:var(--cyan);color:#14332e;transform:translateY(1px)}.key:disabled{opacity:.35}
-.key.action{font:750 12px/1 system-ui,sans-serif;color:var(--muted);background:#15212d;box-shadow:none}
-.actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}.actions.two{grid-template-columns:1fr 1fr}
-.main-btn,.outline-btn{width:100%;min-height:47px;padding:11px 12px;border-radius:11px;font-weight:900;font-size:15px}
-.main-btn{background:var(--cyan);color:#14352e;box-shadow:0 4px 10px #0002}.main-btn:disabled{background:#263e45;color:#73919b;box-shadow:none}.main-btn:active:not(:disabled){background:#bcffed}
-.outline-btn{background:#162330;border:1px solid #455b6f;color:var(--text)}.outline-btn:active{background:var(--raised)}
-.hint{color:var(--muted);font-size:11px;margin-top:8px}.error{color:var(--pink);font-size:12px;font-weight:750;min-height:0}.error:empty{display:none}
-.history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.history-title{font-size:16px;font-weight:900}
-.history-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:8px}.history-tabs button{flex:1;background:none;color:var(--muted);font-size:12px;font-weight:850;padding:8px 3px;border-bottom:2px solid transparent}.history-tabs button.selected{color:var(--cyan);border-color:var(--cyan)}
-.hist{display:grid;gap:7px}.hist-row{display:flex;align-items:center;gap:7px;padding:8px 7px;background:#131f2a;border:1px solid #304253;border-radius:10px;min-width:0}.hist-row.latest{border-color:#568f85}.hist-no{font:750 11px ui-monospace,monospace;color:var(--muted);min-width:18px}
-.hist-code{display:flex;gap:3px;flex:1;min-width:0}.hist-code b{display:grid;place-items:center;min-width:20px;width:clamp(20px,6vw,31px);height:32px;background:#263647;border-radius:6px;font:850 19px/1 ui-monospace,monospace}.hist-row .clue{padding:4px 5px;font-size:10px;gap:3px}.hist-row .clue strong{font-size:15px}
-.empty-history{padding:23px 6px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed #384e60;border-radius:11px}
-.latest-summary{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;background:#131f2a;border-radius:10px;padding:8px 9px;margin-bottom:11px}.latest-code{font:800 17px ui-monospace,monospace;letter-spacing:.1em}
-.memo{border:1px solid var(--line);border-radius:13px;padding:0 12px;background:var(--panel)}
-.memo summary{cursor:pointer;padding:12px 0;font-size:13px;color:#c3d1de;font-weight:800}.memo-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 12px}.memo-num{background:#243546;min-height:36px;border-radius:7px;border:1px solid #40546a;font:800 15px ui-monospace,monospace;position:relative}.memo-num.yes{color:var(--cyan);border-color:#589d91;background:#21443e}.memo-num.no{color:var(--pink);border-color:#895864;background:#392c36;text-decoration:line-through}.memo-no{font-size:10px;color:var(--muted);margin-bottom:8px}
-.pass-page{text-align:center;display:grid;gap:16px;padding:27px 18px 22px;margin-top:20px}.pass-mark{width:76px;height:76px;display:grid;place-items:center;border-radius:23px;margin:auto;background:#203b3b;border:1px solid #5a9083;color:var(--cyan);font:900 30px ui-monospace,monospace}.pass-page h2{font-size:27px}.pass-page p{color:var(--muted);font-size:14px}
-.ai-wait{display:grid;gap:12px;padding:26px 12px;text-align:center;justify-items:center;min-height:160px}.ai-loader{display:flex;gap:6px;align-items:center}.ai-loader i{height:9px;width:9px;border-radius:50%;background:var(--cyan);animation:pulse 1s infinite}.ai-loader i:nth-child(2){animation-delay:.15s}.ai-loader i:nth-child(3){animation-delay:.3s}
-@keyframes pulse{0%,100%{opacity:.35;transform:translateY(1px)}50%{opacity:1;transform:translateY(-5px)}}
-.end-page{display:grid;gap:12px}.result-hero{background:linear-gradient(140deg,#26423d,#1a2932);border-color:#588e7e;text-align:center;padding:24px 16px}.result-hero.fail{background:linear-gradient(140deg,#3c2932,#202b38);border-color:#875462}.result-hero h1{font-size:clamp(29px,9vw,40px);letter-spacing:-.04em;line-height:1.2;font-weight:950;color:var(--cyan)}.result-hero.fail h1{color:var(--pink)}.result-hero p{margin-top:8px;font-size:13px;color:#bbcbd5}.result-codes{display:grid;gap:8px;margin-top:19px}.result-code{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#111e29;padding:13px;border:1px solid #3c535c;border-radius:12px;font-size:12px;font-weight:750;text-align:left}.result-code b{font:900 26px/1 ui-monospace,monospace;letter-spacing:.12em;color:var(--text)}.result-time{margin-top:14px;color:var(--muted);font-size:12px}
-.result-actions{display:grid;gap:8px}.result-actions .outline-btn{font-size:14px}
-.modal-bg{position:fixed;inset:0;background:#080d15be;z-index:30;display:grid;place-items:center;padding:16px;backdrop-filter:blur(4px)}.modal{width:min(100%,380px);display:grid;gap:14px;background:var(--panel);border:1px solid #5a6d7d;border-radius:18px;padding:20px;box-shadow:0 15px 60px #0008}.modal p{font-size:13px;color:var(--muted)}.modal button{font-size:14px}.modal .danger{background:var(--pink);color:#3d1920}
-.stage-added{animation:slide .21s ease-out}@keyframes slide{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-@media(min-width:720px){.shell{padding:32px 22px 50px}.header{margin-bottom:27px}.brand-name{font-size:25px}.brand-mark{width:44px;height:44px}.game{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:16px}.panel{padding:19px}.key{height:53px}.digit-box{height:72px}.game-left,.game-right{gap:14px}.menu{gap:18px}.mode-grid{grid-template-columns:repeat(3,1fr)}.mode-btn{display:grid;justify-items:start;padding:16px;gap:11px}.mode-title{font-size:17px}.mode-btn .arrow{display:none}.hero{padding:25px}.demo-digit{width:45px;height:49px}.pass-page{padding:28px}.hist-row{padding:9px}.hist-code b{width:31px}}
-@media(max-width:360px){.shell{padding:15px 10px 24px}.panel{padding:12px}.header{margin-bottom:13px}.brand-name{font-size:18px}.key{height:42px}.clue{font-size:10px}.hist-row{gap:4px;padding:7px 5px}.hist-code{gap:2px}}
+:root{color-scheme:dark;--bg:#101917;--panel:#1b2a26;--raised:#243730;--line:#3a5147;--text:#f5f6ed;--muted:#a9b8ac;--mint:#b7f3a1;--amber:#f5cd7d;--bad:#ff9e91;--radius:18px}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;color:var(--text);background:radial-gradient(ellipse at 50% -180px,#35533e 0,transparent 440px),var(--bg);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.55;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0}button:disabled{cursor:default;opacity:.45}button:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+h1,h2,h3,p{margin:0}h2{font-size:22px;font-weight:900;letter-spacing:-.035em}h3{font-size:16px;font-weight:850}.muted{font-size:13px;line-height:1.65;color:var(--muted)}.caption{font-size:11px;font-weight:750;color:var(--muted)}
+.shell{width:min(100%,1000px);margin:auto;padding:20px 16px max(28px,env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand-icon{width:40px;height:40px;border-radius:11px;background:var(--mint);color:#1f3c26;font:950 19px/1 ui-monospace,monospace;display:grid;place-items:center;flex-shrink:0}.brand-name{font:900 20px/1.1 ui-monospace,monospace;letter-spacing:.015em}.brand-jp{margin-top:3px;color:var(--muted);font-weight:750;font-size:11px}
+.ghost{background:#182721;border:1px solid var(--line);color:#ced9ce;min-height:40px;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:850;white-space:nowrap}.ghost:active{background:var(--raised)}
+.panel{padding:17px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line);min-width:0;box-shadow:0 5px 18px #0002}
+.narrow{max-width:580px;margin:0 auto;display:grid;gap:13px}.wide{display:grid;gap:13px;min-width:0}.hero{background:linear-gradient(135deg,#2a4233,#1d2c28 80%);border-color:#50735b;padding:23px 19px}.hero h1{font-size:clamp(29px,8.3vw,44px);font-weight:950;letter-spacing:-.055em;line-height:1.2;margin-bottom:9px}.hero h1 span{color:var(--mint)}
+.hero .muted{font-size:13px;max-width:540px}
+.vault-face{display:flex;gap:7px;margin-top:17px;align-items:center}
+.vault-digit{flex:1;border:1px solid #52735e;background:#101f19;text-align:center;border-radius:10px;min-height:55px;display:grid;place-items:center;font:850 28px/1 ui-monospace,monospace;color:#c0e0bf;min-width:0}.vault-face .safe-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);margin-left:3px;box-shadow:0 0 14px #e6c57466}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0 0}.numbers>div{background:#172820;border:1px solid #35513e;border-radius:12px;padding:10px 6px;text-align:center}.numbers b{display:block;color:var(--mint);font:900 27px/1 ui-monospace,monospace}.numbers span{display:block;color:#b9c8bd;font-size:11px;font-weight:750;margin-top:5px}
+.settings h2{margin-bottom:12px;font-size:18px}.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.setting:last-child{margin-bottom:0}
+.setting label,.setting-label{font-size:15px;font-weight:850}.stepper{display:flex;align-items:center;gap:11px}.stepper button{height:43px;width:43px;border-radius:10px;background:#30473a;border:1px solid #476551;font-size:24px;font-weight:850;color:var(--mint)}.stepper strong{font:900 23px/1 ui-monospace,monospace;min-width:21px;text-align:center}
+.segmented{display:flex;gap:4px;border:1px solid var(--line);padding:4px;background:#14231d;border-radius:11px}.segmented button{border-radius:7px;min-height:38px;background:transparent;font-size:13px;color:var(--muted);font-weight:850;padding:8px 11px}.segmented button.selected{background:var(--mint);color:#253b27}
+.distribution{padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.main-btn,.alt-btn{width:100%;min-height:48px;padding:11px 14px;border-radius:11px;font-size:15px;font-weight:900}.main-btn{background:var(--mint);color:#17351f;box-shadow:0 4px 17px #131f1655}.main-btn:active:not(:disabled){background:#d7ffc7}.alt-btn{background:#1b2d25;border:1px solid #476452;color:#e4eee1}.alt-btn:active{background:#32473b}.main-btn:disabled{background:#405344;color:#afc5ae;opacity:.65}
+.how{display:grid;gap:9px}.how-row{display:flex;align-items:flex-start;gap:9px;color:#d2ded1;font-size:13px}.how-row b{display:grid;place-items:center;border-radius:6px;background:#314b39;color:var(--mint);font:850 12px ui-monospace,monospace;width:24px;height:24px;flex-shrink:0}
+.pass{margin-top:20px;text-align:center;display:grid;gap:14px;padding:27px 18px}.person-mark{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;margin:auto;background:#314b39;border:1px solid #6e9274;color:var(--mint);font:900 31px/1 ui-monospace,monospace}.pass h2{font-size:clamp(23px,7vw,31px)}.pass-progress{display:grid;grid-template-columns:repeat(var(--people),1fr);gap:4px;height:6px}.pass-progress i{background:#405448;border-radius:2px}.pass-progress .done{background:var(--mint)}.pass-progress .now{background:var(--amber)}
+.private-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.private-head h2{font-size:21px}.private-cards{display:grid;gap:8px}.private-card{display:flex;gap:10px;align-items:flex-start;min-height:80px;border:1px solid #58745f;background:#21392b;border-radius:13px;padding:15px 12px}.clue-num{flex-shrink:0;min-width:31px;height:31px;border:1px solid #54735d;border-radius:8px;background:#182c1f;color:var(--mint);display:grid;place-items:center;font:850 13px/1 ui-monospace,monospace}.private-card p{font-size:17px;font-weight:850;line-height:1.55}.rules-note{font-size:12px;color:var(--muted);padding:11px 12px;border-radius:10px;background:#15251c;border:1px solid #38503e}
+.start-ready{text-align:center;padding:25px 17px;display:grid;gap:13px}.start-ready h2{font-size:25px}.start-ready .rules-note{text-align:left}
+.control-panel{display:grid;gap:10px}.timer-line{display:flex;align-items:center;justify-content:space-between;gap:12px}.timer-label{font-size:12px;font-weight:850;color:#c9d7cc}.timer{font:900 clamp(34px,11vw,49px)/1 ui-monospace,monospace;color:var(--mint);letter-spacing:-.055em;font-variant-numeric:tabular-nums}.timer.urgent{color:var(--bad)}.timer-wrap{text-align:left}.status-pair{display:flex;gap:8px;text-align:center}.status-pair>div{min-width:70px;background:#14261d;border:1px solid #39513f;border-radius:10px;padding:8px 8px}.status-pair b{display:block;font:900 21px/1 ui-monospace,monospace;color:var(--amber)}.status-pair span{display:block;font-size:10px;color:var(--muted);font-weight:800;margin-top:4px}
+.timebar{height:6px;border-radius:4px;background:#42564a;overflow:hidden}.timebar i{display:block;height:100%;background:var(--mint);transition:width .4s linear}.timebar i.urgent{background:var(--bad)}
+.control-buttons{display:grid;grid-template-columns:1fr auto;gap:7px}.control-buttons .main-btn{min-height:43px}.control-buttons .ghost{min-width:80px}
+.evidence-panel{display:grid;gap:13px}.evidence-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.evidence-header h2{font-size:19px}.mark-count{font-size:12px;color:var(--amber);font-weight:850;white-space:nowrap}
+.evidence-tips{font-size:12px;color:var(--muted);line-height:1.5}.clue-group{display:grid;gap:6px}.clue-group-title{font-size:12px;color:#b6ccba;font-weight:900;margin-bottom:1px;letter-spacing:.015em}.clue-btn{display:flex;align-items:center;gap:9px;border:1px solid #405a48;background:#263c2d;border-radius:11px;text-align:left;padding:10px 10px;min-height:53px;width:100%}.clue-btn .clue-text{flex:1;min-width:0;font-size:14px;font-weight:750;line-height:1.5;overflow-wrap:anywhere}.clue-btn .suspect-icon{display:grid;place-items:center;min-width:24px;height:24px;border:1px solid #617565;color:#b8cbbb;border-radius:7px;font:850 13px/1 ui-monospace,monospace}.clue-btn.suspect{background:#443a26;border-color:#a17d48}.clue-btn.suspect .clue-num{background:#342b20;color:var(--amber);border-color:#a17d48}.clue-btn.suspect .suspect-icon{color:#2e2318;background:var(--amber);border-color:var(--amber)}.clue-btn:active{filter:brightness(1.12)}
+.board-grid{display:grid;gap:14px}.board-footer{font-size:11px;color:var(--muted);text-align:center}
+.guess-panel{display:grid;gap:11px}.guess-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.guess-head h2{font-size:19px}
+.entry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.digit-box{height:clamp(56px,15vw,76px);display:grid;place-items:center;background:#111f18;color:#e9fae6;border:2px solid #45614b;border-radius:12px;font:900 clamp(27px,8vw,40px)/1 ui-monospace,monospace}.digit-box.next{border-color:var(--mint);box-shadow:0 0 0 3px #b7f3a119}.digit-box.filled{border-color:#78a27b;background:#253b29}.digit-box.empty:before{content:"";height:2px;width:16px;border-radius:1px;background:#68836d}
+.keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.key{background:#2d4734;border:1px solid #53765a;border-radius:11px;height:clamp(42px,12vw,56px);font:850 22px/1 ui-monospace,monospace;box-shadow:0 2px 0 #121f17}.key:active:not(:disabled){background:var(--mint);color:#1b3924;transform:translateY(1px)}.key.action{font:800 12px/1 system-ui,sans-serif;color:var(--muted);background:#23352a;box-shadow:none}
+.guess-msg{font-size:13px;color:var(--bad);font-weight:800;text-align:center}.guess-msg:empty{display:none}.past-guesses{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.past-guesses span{background:#392b27;color:#ffc1b6;border:1px solid #74544a;padding:4px 8px;border-radius:7px;font:800 13px ui-monospace,monospace}
+.pause-screen{text-align:center;padding:28px 18px;display:grid;gap:15px}.pause-screen .timer{font-size:49px;margin:auto}.pause-screen h2{font-size:25px}
+.result-head{text-align:center;padding:23px 16px;background:linear-gradient(145deg,#315338,#1c3027);border-color:#6d8967}.result-head.fail{background:linear-gradient(145deg,#4a302b,#2a3027);border-color:#97665a}.result-head h1{font-size:clamp(28px,8vw,39px);font-weight:950;line-height:1.2;letter-spacing:-.04em;color:var(--mint)}.result-head.fail h1{color:var(--bad)}.result-head p{margin-top:8px}.answer{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}.answer b{border-radius:10px;padding:16px 5px;background:#14261d;border:1px solid #618167;color:#ecffe7;font:900 31px/1 ui-monospace,monospace}
+.truth-panel{display:grid;gap:10px}.truth-card{border:1px solid #775d48;background:#3c3023;padding:12px;border-radius:11px;display:flex;align-items:flex-start;gap:10px}.truth-card.true{border-color:#45634d;background:#243a2c}.truth-card .clue-num{color:var(--amber);border-color:#836342;background:#2b241b}.truth-card.true .clue-num{color:var(--mint);border-color:#5a7d61;background:#193020}.truth-content{flex:1;min-width:0}.truth-content .tag{font-size:11px;color:var(--amber);font-weight:850;margin-bottom:3px}.true .truth-content .tag{color:var(--mint)}.truth-content p{font-size:14px;font-weight:800}.truth-content .actual{font-size:12px;color:#e6cda5;margin-top:5px;line-height:1.55}.true .truth-content .actual{color:var(--muted)}.truth-panel details{border:1px solid var(--line);border-radius:11px;padding:0 11px;background:#18291f}.truth-panel summary{padding:12px 0;font-size:13px;color:var(--muted);font-weight:850;cursor:pointer}.truth-list{display:grid;gap:7px;padding:0 0 10px}
+.modal-bg{position:fixed;inset:0;background:#080e0cbb;z-index:20;display:grid;place-items:center;padding:17px;backdrop-filter:blur(4px)}.modal{width:min(100%,380px);background:var(--panel);border:1px solid #6b806c;border-radius:17px;padding:20px;display:grid;gap:12px;box-shadow:0 16px 65px #0008}.modal h2{font-size:20px}.modal p{font-size:13px;color:var(--muted)}.modal-code{font:900 32px/1 ui-monospace,monospace;letter-spacing:.12em;color:var(--mint)}.two-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.modal .danger{background:var(--bad);color:#48241b}
+.loading{min-height:240px;text-align:center;display:grid;align-content:center;gap:12px}.spinner{width:35px;height:35px;border:3px solid #45604a;border-top-color:var(--mint);border-radius:50%;animation:spin .7s linear infinite;margin:auto}@keyframes spin{to{transform:rotate(360deg)}}
+.fade{animation:enter .18s ease-out}@keyframes enter{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:720px){.shell{padding:30px 22px 40px}.brand-mark{width:45px;height:45px}.brand-name{font-size:24px}.hero{padding:25px}.panel{padding:20px}.wide{grid-template-columns:minmax(0,.92fr) minmax(0,1.15fr);align-items:start;gap:15px}.wide .board-col{grid-column:2;grid-row:1/3}.wide .control-panel,.wide .guess-panel{grid-column:1}.board-grid{grid-template-columns:1fr}.evidence-panel{gap:15px}.clue-btn .clue-text{font-size:15px}.key{height:55px}}
+@media(max-width:360px){.shell{padding:15px 10px 24px}.panel{padding:13px}.brand-name{font-size:18px}.status-pair>div{min-width:58px;padding:7px}.status-pair b{font-size:19px}.clue-btn{padding:9px 7px;gap:7px}.private-card p{font-size:16px}.segmented button{padding:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -78,211 +55,260 @@ h1,h2,h3,p{margin:0}h2{font-weight:900;font-size:21px;letter-spacing:-.04em}h3{f
 <script>
 (()=>{
 "use strict";
-const LENGTH=4, LIMIT=8, DIGITS="0123456789";
-const ALL=[];
-function enumerate(prefix=""){
- if(prefix.length===LENGTH){ALL.push(prefix);return}
- for(const d of DIGITS)if(!prefix.includes(d))enumerate(prefix+d);
-}
-enumerate();
-const randomItem=a=>a[Math.floor(Math.random()*a.length)];
-const valid=s=>typeof s==="string"&&/^[0-9]{4}$/.test(s)&&new Set(s).size===4;
-function score(secret,guess){
- let exact=0, present=0;
- for(let i=0;i<LENGTH;i++){if(secret[i]===guess[i])exact++;if(secret.includes(guess[i]))present++}
- return {exact,partial:present-exact};
-}
-const same=(a,b)=>a.exact===b.exact&&a.partial===b.partial;
-function filterPool(pool,guess,feedback){return pool.filter(s=>same(score(s,guess),feedback))}
-function aiChoice(pool,strong=false){
- if(!pool.length)throw Error("No feasible AI code");
- if(!strong||pool.length<=2)return randomItem(pool);
- const count=Math.min(32,pool.length), probes=[];
- for(let i=0;i<count;i++)probes.push(pool[Math.floor(i*pool.length/count)]);
- let best=probes[0],cost=Infinity;
- for(const g of probes){
-  const bins=new Uint16Array(25);
-  for(const s of pool){const f=score(s,g);bins[f.exact*5+f.partial]++}
-  const v=bins.reduce((n,x)=>n+x*x,0);
-  if(v<cost){best=g;cost=v}
+const DIGITS="0123456789",TOTAL=12,FAKES=2,LIMIT=3;
+const CODES=[];
+function allCodes(a=[]){
+ if(a.length===4){
+  const mask=a.reduce((m,d)=>m|(1<<d),0);
+  CODES.push({a,code:a.join(""),mask,sum:a.reduce((s,d)=>s+d,0),odd:a.filter(d=>d%2).length,min:Math.min(...a),max:Math.max(...a)});return
  }
- return best;
+ for(let d=0;d<10;d++)if(!a.includes(d))allCodes([...a,d]);
 }
-function makeGame(mode,strong=false){
- return {mode,strong,secrets:[null,mode==="solo"||mode==="ai"?randomItem(ALL):null],history:[[],[]],memo:[Array(10).fill(0),Array(10).fill(0)],aiPool:ALL.slice(),humanPool:ALL.slice(),showCount:false,round:1,phase:"menu",who:0,entry:"",tab:0,error:"",start:0,end:0,winner:null,passTo:null,hiddenCode:false};
+allCodes();
+const has=(c,d)=>Boolean(c.mask&(1<<d));
+const yesno=b=>b?"含まれている":"含まれていない";
+const pos=i=>["1桁目","2桁目","3桁目","4桁目"][i];
+const half=s=>s===0?"左側2桁":"右側2桁";
+const rand=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rand(a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const FAMILIES={};let serial=0;
+function add(type,text,check,actual){
+ (FAMILIES[type]??=[]).push({id:serial++,type,text,check,actual});
 }
-function setSecret(game,who,secret){
- if(!valid(secret))return false;
- game.secrets[who]=secret;return true;
-}
-function takeGuess(game,who,guess){
- if(!valid(guess))return {error:"異なる4つの数字を入力してください。"};
- if(game.history[who].some(x=>x.guess===guess))return {error:"この暗号はすでに試しています。"};
- if(game.history[who].length>=LIMIT)return {error:"挑戦回数の上限です。"};
- const secret=game.secrets[1-who];
- if(!valid(secret))return {error:"対戦相手の暗号が設定されていません。"};
- const record={guess,...score(secret,guess)};
- game.history[who].push(record);
- if(who===0)game.humanPool=filterPool(game.humanPool,guess,record);
- if(game.mode==="ai"&&who===1)game.aiPool=filterPool(game.aiPool,guess,record);
- return record;
-}
-function outcome(game){
- if(game.mode==="solo"){
-  if(game.history[0].at(-1)?.exact===LENGTH)return "p0";
-  return game.history[0].length>=LIMIT?"failed":null;
+for(let d=0;d<10;d++){
+ add("has",d+"が含まれている。",c=>has(c,d),c=>d+"は"+yesno(has(c,d))+"。");
+ add("omit",d+"は含まれていない。",c=>!has(c,d),c=>d+"は"+yesno(has(c,d))+"。");
+ for(let p=0;p<4;p++){
+  add("at",pos(p)+"は"+d+"である。",c=>c.a[p]===d,c=>pos(p)+"は"+c.a[p]+"。");
+  add("notAt",pos(p)+"は"+d+"ではない。",c=>c.a[p]!==d,c=>pos(p)+"は"+c.a[p]+"。");
  }
- if(game.history[0].length!==game.history[1].length)return null;
- const [a,b]=game.history.map(h=>h.at(-1)?.exact===LENGTH);
- if(a&&b)return "draw";
- if(a)return "p0";
- if(b)return "p1";
- return game.history[0].length>=LIMIT?"draw":null;
+ for(const s of [0,2]){
+  add("half",d+"は"+half(s)+"にある。",c=>c.a.slice(s,s+2).includes(d),c=>has(c,d)?d+"は"+half(c.a.indexOf(d)<2?0:2)+"にある。":d+"は含まれていない。");
+ }
+ for(let e=d+1;e<10;e++){
+  add("xor",d+"と"+e+"のうち、片方だけが含まれている。",c=>has(c,d)!==has(c,e),c=>has(c,d)&&has(c,e)?d+"と"+e+"の両方が含まれている。":!has(c,d)&&!has(c,e)?d+"も"+e+"も含まれていない。":(has(c,d)?d:e)+"だけが含まれている。");
+  add("adjacent",d+"と"+e+"が含まれ、隣り合っている。",c=>has(c,d)&&has(c,e)&&Math.abs(c.a.indexOf(d)-c.a.indexOf(e))===1,c=>has(c,d)&&has(c,e)?d+"は"+pos(c.a.indexOf(d))+"、"+e+"は"+pos(c.a.indexOf(e))+"。":(has(c,d)?e:d)+"は含まれていない。");
+ }
+ for(let e=0;e<10;e++)if(d!==e){
+  add("order",d+"と"+e+"が含まれ、"+d+"は"+e+"より左にある。",c=>has(c,d)&&has(c,e)&&c.a.indexOf(d)<c.a.indexOf(e),c=>has(c,d)&&has(c,e)?d+"は"+pos(c.a.indexOf(d))+"、"+e+"は"+pos(c.a.indexOf(e))+"。":(has(c,d)?e:d)+"は含まれていない。");
+ }
+}
+for(let p=0;p<4;p++){
+ for(let q=0;q<4;q++)if(p!==q)add("compare",pos(p)+"は"+pos(q)+"より大きい。",c=>c.a[p]>c.a[q],c=>pos(p)+"は"+c.a[p]+"、"+pos(q)+"は"+c.a[q]+"。");
+ for(let n=0;n<2;n++)add("parity",pos(p)+"は"+(n?"奇数":"偶数")+"である。",c=>c.a[p]%2===n,c=>pos(p)+"は"+c.a[p]+"（"+(c.a[p]%2?"奇数":"偶数")+"）。");
+}
+for(let n=0;n<=4;n++)add("odd", "奇数がちょうど"+n+"個含まれている。",c=>c.odd===n,c=>"奇数は"+c.odd+"個。");
+for(let n=6;n<=30;n++)add("sum","4つの数字の合計は"+n+"である。",c=>c.sum===n,c=>"数字の合計は"+c.sum+"。");
+for(const s of [0,2])for(let n=1;n<=17;n++)add("pairSum",half(s)+"の数字の合計は"+n+"である。",c=>c.a[s]+c.a[s+1]===n,c=>half(s)+"の数字の合計は"+(c.a[s]+c.a[s+1])+"。");
+for(let n=1;n<=9;n++)add("diff","1桁目と4桁目の数字の差（絶対値）は"+n+"である。",c=>Math.abs(c.a[0]-c.a[3])===n,c=>"1桁目と4桁目の差は"+Math.abs(c.a[0]-c.a[3])+"。");
+for(let n=3;n<=9;n++)add("max","最も大きい数字は"+n+"である。",c=>c.max===n,c=>"最も大きい数字は"+c.max+"。");
+for(let n=0;n<=6;n++)add("min","最も小さい数字は"+n+"である。",c=>c.min===n,c=>"最も小さい数字は"+c.min+"。");
+const TYPES=Object.keys(FAMILIES), MATH=new Set(["sum","pairSum","diff"]);
+const ALL_CLUES=TYPES.flatMap(t=>FAMILIES[t]);
+function fails(code,clues,stop=FAKES){
+ let n=0;for(const clue of clues){if(!clue.check(code)&&++n>stop)return n}return n
+}
+function solutions(clues,stop=2){
+ const out=[];for(const code of CODES)if(fails(code,clues)===FAKES){out.push(code);if(out.length>=stop)break}return out
+}
+function variedClues(code){
+ const pools={};
+ for(const t of TYPES){pools[t]=[[],[]];for(const clue of FAMILIES[t])pools[t][clue.check(code)?1:0].push(clue)}
+ const counts={}, picked=[],used=new Set();
+ let mathCount=0;
+ // 真のヒントを先に確保し、計算系を抑えながら偽のヒントも選ぶ。
+ for(const truth of [...Array(TOTAL-FAKES).fill(1),...Array(FAKES).fill(0)]){
+  const possible=TYPES.filter(t=>(counts[t]||0)<2&&(!MATH.has(t)||mathCount<2)&&pools[t][truth].some(x=>!used.has(x.id)));
+  if(!possible.length)return null;
+  const t=pick(possible), choices=pools[t][truth].filter(x=>!used.has(x.id));
+  const clue=pick(choices);picked.push(clue);used.add(clue.id);counts[t]=(counts[t]||0)+1;if(MATH.has(t))mathCount++;
+ }
+ // 数字の有無・場所・順番のヒントが不足しないようにする。
+ const digitTypes=new Set(["has","omit","xor","half","min","max"]);
+ const arrangement=new Set(["at","notAt","half","order","adjacent","compare","parity"]);
+ if(picked.filter(c=>digitTypes.has(c.type)).length<3||picked.filter(c=>arrangement.has(c.type)).length<4)return null;
+ return shuffle(picked)
+}
+function fallbackPuzzle(){
+ // 通常のランダム生成がまれに上限を超えた場合、必ず一意になる構成を使う。
+ const code=pick(CODES);
+ const lookup=(t,text)=>FAMILIES[t].find(c=>c.text===text);
+ const trueClues=code.a.map((d,i)=>lookup("at",pos(i)+"は"+d+"である。"));
+ trueClues.push(...code.a.map(d=>lookup("has",d+"が含まれている。")));
+ trueClues.push(lookup("sum","4つの数字の合計は"+code.sum+"である。"));
+ trueClues.push(lookup("max","最も大きい数字は"+code.max+"である。"));
+ const absent=shuffle([...DIGITS].map(Number).filter(d=>!has(code,d))).slice(0,2);
+ const clues=shuffle([...trueClues,...absent.map(d=>lookup("has",d+"が含まれている。"))]);
+ if(clues.some(x=>!x)||solutions(clues).length!==1)throw Error("Unable to verify puzzle");
+ return {code,clues,fallback:true}
+}
+function generate(){
+ for(let n=0;n<160;n++){
+  const code=pick(CODES),clues=variedClues(code);
+  if(clues){const found=solutions(clues);if(found.length===1&&found[0].code===code.code)return {code,clues,fallback:false}}
+ }
+ return fallbackPuzzle()
+}
+function deal(puzzle,players){
+ const order=shuffle(Array.from({length:players},(_,i)=>i));
+ const hands=Array.from({length:players},()=>[]);
+ // 全員に均等に配り、割り切れない分の配布先もランダムに決める。
+ puzzle.clues.forEach((clue,i)=>{
+  const who=order[i%players];hands[who].push({...clue,no:i+1,who});
+ });
+ return hands
 }
 const app=document.getElementById("app");
-let G=null, phase="menu", modal=false, aiTimer=null, generation=0, keepMemoOpen=false;
-const label=(who,mode=G?.mode)=>mode==="duo"?"プレイヤー"+(who+1):who===0?"あなた":"AI";
-const fmt=ms=>{const sec=Math.max(0,Math.floor(ms/1000));return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")};
-const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function clue(e,p){
- return '<span class="clue exact"><strong>'+e+'</strong> 位置一致</span><span class="clue partial"><strong>'+p+'</strong> 数字一致</span>';
-}
-function header(){
- return '<header class="header"><div class="brand"><div class="brand-mark" aria-hidden="true">4#</div><div><div class="brand-name">CODE BREAK</div><div class="brand-jp">暗号ブレイク</div></div></div>'+(phase==="menu"?"":'<button class="ghost" data-action="home">ホーム</button>')+'</header>';
-}
+let settings={players:4,minutes:5},G=null,phase="menu",modal=null,generation=0;
+const label=i=>"プレイヤー "+(i+1);
+const pad=n=>String(n).padStart(2,"0");
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return pad(Math.floor(s/60))+":"+pad(s%60)};
+const stamp=ms=>{const s=Math.max(0,Math.floor(ms/1000));return pad(Math.floor(s/60))+":"+pad(s%60)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function header(){return '<header><div class="brand"><span class="brand-icon" aria-hidden="true">F✳</span><div><div class="brand-name">FALSE VAULT</div><div class="brand-jp">偽情報金庫｜協力型暗号推理</div></div></div>'+(phase==="menu"?"":'<button class="ghost" data-act="home">ホーム</button>')+'</header>'}
 function menuHTML(){
- return '<main class="menu stage-added"><section class="hero panel"><h1>4桁の暗号を<br>見破れ。</h1><p>重複しない4つの数字。ヒントを組み合わせ、8回以内に相手の暗号を特定しよう。</p><div class="demo-title">暗号が 4279、予想が 4812 の例</div><div class="demo"><span class="demo-digit exact">4</span><span class="demo-digit">8</span><span class="demo-digit">1</span><span class="demo-digit">2</span><div class="demo-result">'+clue(1,1)+'</div></div><p>位置一致：数字も場所も正解。数字一致：数字は正解、場所は違う。どの数字かは教えません。対戦は同じラウンドで双方が解読すると引き分け。</p></section><div class="mode-grid"><button data-action="start" data-mode="ai" class="mode-btn primary-mode"><span class="mode-icon">AI</span><span class="mode-copy"><span class="mode-title">AI対戦</span><span class="mode-desc">先に暗号を見破った方の勝ち</span></span><span class="arrow">›</span></button><button data-action="start" data-mode="solo" class="mode-btn"><span class="mode-icon">01</span><span class="mode-copy"><span class="mode-title">1人で解読</span><span class="mode-desc">自動生成される暗号に挑戦</span></span><span class="arrow">›</span></button><button data-action="start" data-mode="duo" class="mode-btn"><span class="mode-icon">02</span><span class="mode-copy"><span class="mode-title">2人対戦</span><span class="mode-desc">スマホ1台で交互に推理</span></span><span class="arrow">›</span></button></div></main>';
+ const p=settings.players,each=Math.floor(TOTAL/p),extra=TOTAL%p;
+ const distribution=extra?(p-extra)+"人に"+each+"枚、"+extra+"人に"+(each+1)+"枚":"1人あたり"+each+"枚";
+ return '<main class="narrow fade"><section class="hero panel"><h1>12枚のヒント。<br><span>うち2枚は偽物。</span></h1><p class="muted">誰も正解を知りません。手掛かりを持ち寄り、制限時間内に4桁の金庫を開けよう。</p><div class="vault-face">'+Array.from({length:4},()=>'<span class="vault-digit">?</span>').join("")+'<span class="safe-dot"></span></div><div class="numbers"><div><b>12</b><span>手掛かり</span></div><div><b>02</b><span>偽情報</span></div><div><b>03</b><span>解錠チャンス</span></div></div></section><section class="settings panel"><h2>ゲーム設定</h2><div class="setting"><span class="setting-label">人数</span><div class="stepper"><button data-act="players" data-delta="-1" aria-label="人数を減らす" '+(p===3?"disabled":"")+'>−</button><strong>'+p+'</strong><button data-act="players" data-delta="1" aria-label="人数を増やす" '+(p===8?"disabled":"")+'>＋</button></div></div><div class="setting"><span class="setting-label">制限時間</span><div class="segmented">'+[3,5,7].map(m=>'<button data-act="minutes" data-min="'+m+'" class="'+(m===settings.minutes?"selected":"")+'">'+m+'分</button>').join("")+'</div></div><div class="distribution">ヒント配布：'+distribution+'</div></section><button class="main-btn" data-act="start">協力ミッションを開始</button><section class="how panel"><h3>遊び方</h3><div class="how-row"><b>1</b><span>スマホを順番に回して、自分のヒントを確認。</span></div><div class="how-row"><b>2</b><span>全員で話し合い、2枚の偽情報を見抜く。数字は0〜9、同じ数字は使われません。</span></div><div class="how-row"><b>3</b><span>正しい10枚を満たす暗号を3回以内に入力。金庫が開けば全員勝利！</span></div></section></main>'
 }
-function entryHTML(setup){
- const entry=G.entry;
- return '<div class="entry" aria-label="'+(setup?"設定する暗号":"入力中の予想")+'">'+Array.from({length:LENGTH},(_,i)=>'<div class="digit-box '+(i<entry.length?"filled":i===entry.length?"empty next":"empty")+'">'+(i<entry.length?(setup&&G.hiddenCode?"•":entry[i]):"")+'</div>').join("")+'</div><div class="keypad" aria-label="数字入力">'+[1,2,3,4,5,6,7,8,9].map(n=>digitButton(n)).join("")+'<button class="key action" data-action="clear" '+(!entry?"disabled":"")+'>全消去</button>'+digitButton(0)+'<button class="key action" aria-label="1桁消す" data-action="delete" '+(!entry?"disabled":"")+'>⌫　消す</button></div>';
-}
-function digitButton(n){return '<button class="key" data-action="digit" data-digit="'+n+'" '+(G.entry.length>=LENGTH||G.entry.includes(String(n))?"disabled":"")+'>'+n+'</button>'}
-function setupHTML(){
- const ai=G.mode==="ai";
- return '<main class="setup panel stage-added"><div class="setup-head"><h2>'+label(G.who)+'の秘密の暗号</h2><p class="muted">違う数字を4つ選んでください。0から始まってもOK。'+(!ai?"相手には見せないでください。":"")+'</p></div>'+(ai?'<div class="caption">AIの強さ</div><div class="diff-switch"><button data-action="difficulty" data-value="normal" class="'+(!G.strong?"selected":"")+'">ふつう</button><button data-action="difficulty" data-value="strong" class="'+(G.strong?"selected":"")+'">強い</button></div>':"")+'<div class="code-head"><span class="code-title">暗号を設定</span><button class="ghost" data-action="mask">'+(G.hiddenCode?"表示する":"隠す")+'</button></div>'+entryHTML(true)+'<div class="actions two"><button class="outline-btn" data-action="random">ランダム</button><button class="main-btn" data-action="submit" '+(!valid(G.entry)?"disabled":"")+'>確定する</button></div><p class="hint">確定すると暗号は非表示になります。</p><p class="error" role="status">'+escape(G.error)+'</p></main>';
-}
+function loadingHTML(){return '<main class="narrow"><section class="panel loading"><div class="spinner" aria-hidden="true"></div><h2>暗号を生成中…</h2><p class="muted">正解が1つだけの問題を探しています。</p></section></main>'}
+function progressHTML(){return '<div class="pass-progress" style="--people:'+G.players+'">'+G.hands.map((_,i)=>'<i class="'+(i<G.who?"done":i===G.who?"now":"")+'"></i>').join("")+'</div>'}
 function passHTML(){
- const to=G.passTo;
- return '<main class="pass-page panel stage-added"><div class="pass-mark" aria-hidden="true">'+(to.who+1)+'</div><h2>'+label(to.who)+'に渡してください</h2><p>'+ (to.phase==="setup"?"誰にも見られない状態で、自分の秘密の暗号を決めます。":"秘密の暗号は表示されません。暗号を推理する番です。")+'</p><button class="main-btn" data-action="ready">'+label(to.who)+'です・進む</button></main>';
+ return '<main class="narrow"><section class="pass panel fade"><div class="person-mark" aria-hidden="true">'+(G.who+1)+'</div><h2>'+label(G.who)+'の番です</h2><p class="muted">次の人にスマホを渡してください。自分のヒントが本当か嘘かは誰にも分かりません。</p>'+progressHTML()+'<span class="caption">'+(G.who+1)+' / '+G.players+' 人目</span><button class="main-btn" data-act="reveal">ヒントを確認する</button></section></main>'
 }
-function roundsHTML(){return Array.from({length:LIMIT},(_,i)=>'<i class="'+(i<G.round-1?"used":i===G.round-1?"active":"")+'"></i>').join("")}
-function scoreBoard(){
- const duel=G.mode!=="solo";
- const player=(w)=>{const h=G.history[w],best=h.reduce((m,x)=>Math.max(m,x.exact*5+x.partial),0);
- return '<div class="score-player '+(phase==="guess"&&G.who===w||phase==="ai"&&w===1?"on":"")+'"><div class="name">'+label(w)+(phase==="guess"&&G.who===w||phase==="ai"&&w===1?'<span class="turn-pip"></span>':"")+'</div><div class="info">'+h.length+' / '+LIMIT+' 回　最高 '+Math.floor(best/5)+'位置・'+(best%5)+'数字</div></div>'}
- return '<section class="scoreboard panel"><div class="round-bar"><div><div class="round-name">'+(duel?(phase==="ai"?"AIが推理中":label(G.who)+"のターン"):"残り "+(LIMIT-G.history[0].length)+" 回")+'</div><div class="round-num">'+String(G.round).padStart(2,"0")+' <small>/ '+String(LIMIT).padStart(2,"0")+'</small></div></div><span class="caption" id="gameTime">'+fmt(Date.now()-G.start)+'</span></div><div class="round-progress">'+roundsHTML()+'</div>'+(duel?'<div class="duel-score">'+player(0)+player(1)+'</div>':"")+(G.mode==="ai"&&G.history[1].length?'<div class="latest-summary" style="margin:0"><span class="caption">AIの直前の予想</span><span class="latest-code">'+G.history[1].at(-1).guess+'</span><div class="rule-legend">'+clue(G.history[1].at(-1).exact,G.history[1].at(-1).partial)+'</div></div>':"")+'</section>';
+function privateHTML(){
+ const hand=G.hands[G.who];
+ return '<main class="narrow fade"><section class="panel"><div class="private-head"><h2>'+label(G.who)+'の手掛かり</h2><span class="caption">'+hand.length+'枚</span></div><p class="muted" style="margin:6px 0 14px">正しいかどうかは不明です。後で全員に伝えてください。</p><div class="private-cards">'+hand.map(c=>'<article class="private-card"><span class="clue-num">'+pad(c.no)+'</span><p>'+c.text+'</p></article>').join("")+'</div><p class="rules-note" style="margin-top:12px">全体で偽情報はちょうど2枚。誰かが故意に嘘をつく役職はありません。</p></section><button class="main-btn" data-act="next">確認完了・画面を隠す</button></main>'
 }
-function historyHTML(w){
- const h=G.history[w];
- if(!h.length)return '<div class="empty-history">まだ予想はありません</div>';
- return '<div class="hist">'+h.map((r,i)=>({r,i})).reverse().map(({r,i},j)=>'<div class="hist-row '+(j===0?"latest":"")+'"><span class="hist-no">'+String(i+1).padStart(2,"0")+'</span><span class="hist-code">'+r.guess.split("").map(n=>'<b>'+n+'</b>').join("")+'</span>'+clue(r.exact,r.partial)+'</div>').join("")+'</div>';
+function readyHTML(){
+ return '<main class="narrow fade"><section class="start-ready panel"><div class="person-mark" aria-hidden="true">✓</div><h2>全員のヒント確認完了</h2><p class="muted">ここから全員で協力して推理する時間です。必要に応じて手掛かり一覧を見返せます。</p><p class="rules-note">偽情報はちょうど2枚。正しい10枚をすべて満たす4桁の暗号を探してください。0から始まってもOK、数字は重複しません。</p><button class="main-btn" data-act="discuss">'+G.minutes+'分の議論を開始</button></section></main>'
 }
-function historyPanel(result=false){
- const duel=G.mode!=="solo",w=duel?G.tab:0;
- return '<section class="panel"><div class="history-head"><div class="history-title">推理履歴</div><span class="caption">最新順</span></div>'+(duel?'<div class="history-tabs">'+[0,1].map(i=>'<button data-action="tab" data-who="'+i+'" class="'+(w===i?"selected":"")+'">'+label(i)+'</button>').join("")+'</div>':"")+historyHTML(w)+'</section>';
+function leftTime(){return G?Math.max(0,G.paused!==null?G.paused:G.deadline-Date.now()):0}
+function timerHTML(){
+ const left=leftTime(),urgent=left<=60000,pct=Math.max(0,Math.min(100,left/(G.minutes*60000)*100));
+ return '<section class="control-panel panel"><div class="timer-line"><div class="timer-wrap"><div class="timer-label">残り時間</div><div id="timer" class="timer '+(urgent?"urgent":"")+'">'+fmt(left)+'</div></div><div class="status-pair"><div><b>02</b><span>偽情報</span></div><div><b>'+String(LIMIT-G.guesses.length).padStart(2,"0")+'</b><span>残り挑戦</span></div></div></div><div class="timebar"><i id="timefill" class="'+(urgent?"urgent":"")+'" style="width:'+pct+'%"></i></div><div class="control-buttons"><button class="'+(phase==="guess"?"alt-btn":"main-btn")+'" data-act="'+(phase==="guess"?"board":"guess")+'">'+(phase==="guess"?"手掛かり一覧へ":"暗号を入力する")+'</button><button class="ghost" data-act="pause">一時停止</button></div></section>'
 }
-function memoHTML(){
- const memo=G.memo[G.who];
- return '<details class="memo" '+(keepMemoOpen?"open":"")+'><summary>数字のメモ</summary><p class="memo-no">タップで未確定 → 候補 → 除外</p><div class="memo-grid">'+memo.map((m,n)=>'<button data-action="memo" data-digit="'+n+'" class="memo-num '+(["","yes","no"][m])+'" aria-label="'+n+'：'+["未確定","候補","除外"][m]+'">'+n+(m===1?" ✓":m===2?" ×":"")+'</button>').join("")+'</div></details>';
+function clueHTML(c){const s=G.marked.has(c.no);return '<button class="clue-btn '+(s?"suspect":"")+'" data-act="mark" data-no="'+c.no+'" aria-pressed="'+s+'"><span class="clue-num">'+pad(c.no)+'</span><span class="clue-text">'+c.text+'</span><span class="suspect-icon" aria-hidden="true">'+(s?"!":"?")+'</span></button>'}
+function boardHTML(){
+ return '<section class="board-col evidence-panel panel"><div class="evidence-header"><h2>手掛かり一覧</h2><span class="mark-count">疑い '+G.marked.size+' / 12枚</span></div><p class="evidence-tips">全員で情報を整理しましょう。怪しいと思う手掛かりはタップして印を付けられます。印はメモであり、正誤判定ではありません。</p><div class="board-grid">'+G.hands.map((a,i)=>'<div class="clue-group"><h3 class="clue-group-title">'+label(i)+' · '+a.length+'枚</h3>'+a.map(clueHTML).join("")+'</div>').join("")+'</div><p class="board-footer">嘘はちょうど2枚。位置は左から数えます。</p></section>'
 }
+function digitKey(n){return '<button class="key" data-act="digit" data-d="'+n+'" '+(G.entry.length===4||G.entry.includes(String(n))?"disabled":"")+'>'+n+'</button>'}
 function guessHTML(){
- const latest=G.history[G.who].at(-1);
- const repeat=G.history[G.who].some(x=>x.guess===G.entry);
- const isAI=phase==="ai";
- const codeArea=isAI?'<div class="ai-wait"><div class="ai-loader" aria-hidden="true"><i></i><i></i><i></i></div><h3>AIが暗号を絞り込んでいます</h3><p class="muted">同じヒントだけを使って推理しています。</p></div>':'<div class="code-head"><span class="code-title">暗号を入力</span>'+(G.mode==="solo"?'<button class="ghost" data-action="count">'+(G.showCount?'残り候補 '+G.humanPool.length+'通り':'候補数を見る')+'</button>':"")+'</div>'+entryHTML(false)+'<div class="actions"><button class="main-btn" data-action="submit" '+(!valid(G.entry)||repeat?"disabled":"")+'>'+(repeat?"すでに試した暗号":"予想する")+'</button></div><p class="error" role="status">'+escape(G.error)+'</p>';
- return '<main class="game"><div class="game-left">'+scoreBoard()+'<section class="panel code-panel">'+(!isAI&&latest?'<div class="latest-summary"><span class="latest-code">'+latest.guess+'</span><div class="rule-legend">'+clue(latest.exact,latest.partial)+'</div></div>':"")+codeArea+'</section>'+(!isAI?memoHTML():"")+'</div><div class="game-right">'+historyPanel()+'<div class="rule-legend">'+clue("✓","✓")+'</div><div class="rule-copy" style="margin-top:-5px">位置一致＝数字と場所が正解、数字一致＝数字は正解・場所が違う</div></div></main>';
+ const duplicate=G.guesses.includes(G.entry);
+ return '<section class="guess-panel panel fade"><div class="guess-head"><h2>金庫に暗号を入力</h2><span class="caption">残り '+(LIMIT-G.guesses.length)+'回</span></div><div class="entry" aria-label="入力中の暗号">'+Array.from({length:4},(_,i)=>'<span class="digit-box '+(i<G.entry.length?"filled":i===G.entry.length?"empty next":"empty")+'">'+(G.entry[i]||"")+'</span>').join("")+'</div><div class="keypad">'+[1,2,3,4,5,6,7,8,9].map(digitKey).join("")+'<button class="key action" data-act="clear" '+(!G.entry?"disabled":"")+'>全消去</button>'+digitKey(0)+'<button class="key action" data-act="delete" aria-label="1桁消す" '+(!G.entry?"disabled":"")+'>⌫　消す</button></div><button class="main-btn" data-act="attempt" '+(G.entry.length!==4||duplicate?"disabled":"")+'>'+(duplicate?"試した暗号です":"この暗号で解錠")+'</button><p class="guess-msg" role="status">'+esc(G.feedback)+'</p>'+(G.guesses.length?'<div class="past-guesses"><small class="caption">失敗した暗号</small>'+G.guesses.map(s=>'<span>'+s+'</span>').join("")+'</div>':"")+'<p class="caption">金庫は正解か不正解だけを返します。残りの挑戦回数を大切に。</p></section>'
+}
+function activeHTML(){
+ return '<main class="wide">'+timerHTML()+(phase==="guess"?guessHTML():"")+boardHTML()+'</main>'
+}
+function pauseHTML(){return '<main class="narrow"><section class="pause-screen panel fade"><h2>一時停止中</h2><div class="timer">'+fmt(leftTime())+'</div><p class="muted">再開すると残り時間のカウントダウンが戻ります。</p><button class="main-btn" data-act="resume">議論を再開</button></section></main>'}
+function truthCard(c,truth){
+ return '<div class="truth-card '+(truth?"true":"")+'"><span class="clue-num">'+pad(c.no)+'</span><div class="truth-content"><div class="tag">'+(truth?"真実":"偽情報")+' · '+label(c.who)+(G.marked.has(c.no)?" · 疑いマークあり":"")+'</div><p>'+c.text+'</p>'+(!truth?'<div class="actual">実際は：'+c.actual(G.puzzle.code)+'</div>':"")+'</div></div>'
 }
 function resultHTML(){
- const w=G.winner,duel=G.mode!=="solo";
- let title=w==="draw"?"DRAW":w==="failed"?"解読失敗":w==="p0"?(duel?label(0)+"の勝利":"暗号解読成功"):label(1)+"の勝利";
- let desc=w==="draw"?(G.history[0].at(-1)?.exact===LENGTH?"同じラウンドで双方が解読！":"8ラウンドで決着がつきませんでした。"):w==="failed"?"8回の挑戦で暗号を解読できませんでした。":(G.history[w==="p1"?1:0].length+"回目の予想で暗号を解読しました。");
- const fail=w==="failed"||G.mode==="ai"&&w==="p1";
- const code=(name,s)=>'<div class="result-code"><span>'+name+'</span><b>'+s+'</b></div>';
- return '<main class="end-page stage-added"><section class="result-hero panel '+(fail?"fail":"")+'"><h1>'+title+'</h1><p>'+desc+'</p><div class="result-codes">'+(duel?code(label(0)+"の暗号",G.secrets[0])+code(label(1)+"の暗号",G.secrets[1]):code("正解の暗号",G.secrets[1]))+'</div><div class="result-time">経過時間　'+fmt(G.end-G.start)+'</div></section><div class="result-actions"><button class="main-btn" data-action="again">もう一戦</button><button class="outline-btn" data-action="menu">モード選択</button></div>'+historyPanel(true)+'</main>';
+ const won=G.result==="opened",cards=G.hands.flat().sort((a,b)=>a.no-b.no),fakes=cards.filter(c=>!c.check(G.puzzle.code)),truth=cards.filter(c=>c.check(G.puzzle.code)),markedCorrect=fakes.filter(c=>G.marked.has(c.no)).length;
+ const message=won?"全員で真実を見抜き、金庫を開けました！":G.result==="time"?"制限時間内に金庫を解錠できませんでした。":"3回の挑戦を使い切りました。";
+ return '<main class="narrow fade"><section class="result-head panel '+(won?"":"fail")+'"><h1>'+(won?"金庫解錠成功！":"ミッション失敗")+'</h1><p class="muted">'+message+'</p><div class="caption" style="margin-top:13px">正解の暗号</div><div class="answer">'+G.puzzle.code.a.map(x=>'<b>'+x+'</b>').join("")+'</div><p class="muted">経過時間 '+stamp(G.minutes*60000-G.remainingAtEnd)+'　／　挑戦 '+G.guesses.length+' / '+LIMIT+'回</p></section><section class="truth-panel panel"><h2>偽情報の正体（2枚）</h2><p class="muted">疑いマークで見抜いた偽情報：'+markedCorrect+' / 2枚</p>'+fakes.map(c=>truthCard(c,false)).join("")+'<details><summary>正しかった10枚のヒントを見る</summary><div class="truth-list">'+truth.map(c=>truthCard(c,true)).join("")+'</div></details></section><button class="main-btn" data-act="start">同じ設定でもう一度遊ぶ</button><button class="alt-btn" data-act="menu">設定に戻る</button></main>'
 }
-function modalHTML(){return '<div class="modal-bg" id="modal-bg"><section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title"><h2 id="modal-title">ゲームを終了しますか？</h2><p>ここまでの対戦データは失われます。</p><div class="actions two"><button class="outline-btn" data-action="cancel">続ける</button><button class="main-btn danger" data-action="exit">終了する</button></div></section></div>'}
+function modalHTML(){
+ if(!modal)return "";
+ return '<div class="modal-bg"><section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title">'+(modal==="exit"?'<h2 id="dialog-title">ゲームを終了しますか？</h2><p>今回の手掛かりと進行状況が消えます。</p><div class="two-actions"><button class="alt-btn" data-act="cancel">続ける</button><button class="main-btn danger" data-act="exit">終了する</button></div>':'<h2 id="dialog-title">この暗号で挑戦しますか？</h2><div class="modal-code">'+G.entry+'</div><p>挑戦回数を1回消費します。残り '+(LIMIT-G.guesses.length)+'回。</p><div class="two-actions"><button class="alt-btn" data-act="cancel">戻る</button><button class="main-btn" data-act="confirm">解錠する</button></div>')+'</section></div>'
+}
 function render(){
- const old=app.querySelector(".memo");if(old)keepMemoOpen=old.open;
- const view=phase==="menu"?menuHTML():phase==="pass"?passHTML():phase==="setup"?setupHTML():phase==="result"?resultHTML():guessHTML();
- app.innerHTML=header()+view+(modal?modalHTML():"");
+ const view=phase==="menu"?menuHTML():phase==="loading"?loadingHTML():phase==="pass"?passHTML():phase==="private"?privateHTML():phase==="ready"?readyHTML():phase==="paused"?pauseHTML():phase==="result"?resultHTML():activeHTML();
+ app.innerHTML=header()+view+modalHTML()
 }
 function scrollTop(){window.scrollTo({top:0,behavior:"auto"})}
-function show(next,who=0){phase=next;if(G){G.who=who;G.entry="";G.error="";G.tab=who;G.hiddenCode=false}keepMemoOpen=false;render();scrollTop()}
-function handoff(next,who){G.passTo={phase:next,who};show("pass",who)}
-function start(mode,strong=false){
- if(!["solo","ai","duo"].includes(mode))return;
- generation++;clearTimeout(aiTimer);modal=false;keepMemoOpen=false;G=makeGame(mode,strong);
- if(mode==="solo"){G.start=Date.now();show("guess",0)}
- else if(mode==="ai")show("setup",0);
- else handoff("setup",0);
+function show(s){phase=s;render();scrollTop()}
+function start(){
+ const id=++generation;modal=null;G=null;show("loading");
+ setTimeout(()=>{
+  if(id!==generation)return;
+  const puzzle=generate(),hands=deal(puzzle,settings.players);
+  G={puzzle,hands,players:settings.players,minutes:settings.minutes,who:0,marked:new Set(),guesses:[],entry:"",feedback:"",deadline:0,paused:null,previousPhase:"board",remainingAtEnd:0,result:null};
+  show("pass");
+ },30)
 }
-function finish(w){G.winner=w;G.end=Date.now();show("result",w==="p1"?1:0)}
-function afterRound(){
- const w=outcome(G);
- if(w){finish(w);return}
- G.round++;if(G.mode==="duo")handoff("guess",0);else show("guess",0);
+function leave(){generation++;G=null;modal=null;show("menu")}
+function finish(result){
+ if(!G||phase==="result")return;
+ G.remainingAtEnd=leftTime();G.result=result;G.entry="";modal=null;show("result")
 }
-function submit(){
- if(modal||!G||!valid(G.entry))return;
- if(phase==="setup"){
-  if(!setSecret(G,G.who,G.entry))return;
-  if(G.mode==="ai"){G.start=Date.now();show("guess",0)}
-  else if(G.who===0)handoff("setup",1);
-  else {G.start=Date.now();handoff("guess",0)}
-  return;
- }
- if(phase!=="guess")return;
- const who=G.who,record=takeGuess(G,who,G.entry);
- if(record.error){G.error=record.error;render();return}
- G.entry="";G.error="";
- if(G.mode==="solo"){
-  const w=outcome(G);if(w)finish(w);else {G.round++;render()}
- }else if(G.mode==="duo"){
-  if(who===0)handoff("guess",1);else afterRound();
- }else{
-  show("ai",0);const id=generation;
-  aiTimer=setTimeout(()=>{
-   if(id!==generation||phase!=="ai"||!G)return;
-   const guess=aiChoice(G.aiPool,G.strong);
-   takeGuess(G,1,guess);
-   afterRound();
-  },650);
- }
+function checkClock(){
+ if(!G||!["board","guess"].includes(phase))return false;
+ const left=leftTime();
+ if(left<=0){finish("time");return false}
+ const el=document.getElementById("timer"),bar=document.getElementById("timefill");
+ if(el){el.textContent=fmt(left);el.classList.toggle("urgent",left<=60000)}
+ if(bar){bar.style.width=100*left/(G.minutes*60000)+"%";bar.classList.toggle("urgent",left<=60000)}
+ return true
 }
-function appendDigit(d){if(!G||modal||!["setup","guess"].includes(phase)||G.entry.length>=LENGTH||G.entry.includes(d)||!DIGITS.includes(d))return;G.entry+=d;G.error="";render()}
-function leave(){generation++;clearTimeout(aiTimer);G=null;modal=false;phase="menu";render();scrollTop()}
+function append(d){if(phase!=="guess"||!G||modal||G.entry.length===4||G.entry.includes(d)||!DIGITS.includes(d))return;G.entry+=d;G.feedback="";render()}
+function attempt(){
+ if(!G||phase!=="guess"||G.entry.length!==4||new Set(G.entry).size!==4||G.guesses.includes(G.entry))return;
+ if(!checkClock())return;
+ modal="attempt";render()
+}
+function confirmGuess(){
+ if(modal!=="attempt"||!G||phase!=="guess")return;
+ if(!checkClock())return;
+ modal=null;
+ if(G.entry.length!==4||G.guesses.includes(G.entry))return;
+ G.guesses.push(G.entry);
+ if(G.entry===G.puzzle.code.code){finish("opened");return}
+ G.entry="";
+ if(G.guesses.length===LIMIT){finish("attempts");return}
+ G.feedback="金庫は開かなかった！ 残り "+(LIMIT-G.guesses.length)+"回。";
+ render()
+}
+function pause(){
+ if(!checkClock())return;
+ G.previousPhase=phase;G.paused=leftTime();modal=null;show("paused")
+}
+function resume(){
+ if(!G||phase!=="paused")return;
+ G.deadline=Date.now()+G.paused;G.paused=null;show(G.previousPhase)
+}
 app.addEventListener("click",e=>{
- const b=e.target.closest("button[data-action]");if(!b||b.disabled)return;
- const a=b.dataset.action;
- if(modal&&!["exit","cancel"].includes(a))return;
- if(a==="start"){start(b.dataset.mode);return}
- if(a==="menu"){leave();return}
- if(a==="home"){if(phase==="result"){leave();return}modal=true;render();return}
- if(a==="cancel"){modal=false;render();return}
- if(a==="exit"){leave();return}
+ const b=e.target.closest("button[data-act]");if(!b||b.disabled)return;
+ const a=b.dataset.act;
+ if(modal&&!["cancel","exit","confirm"].includes(a))return;
+ if(a==="home"){if(phase==="result"){leave();return}modal="exit";render();return}
+ if(a==="cancel"){modal=null;render();return}
+ if(a==="exit"||a==="menu"){leave();return}
+ if(a==="players"&&phase==="menu"){settings.players=Math.max(3,Math.min(8,settings.players+Number(b.dataset.delta)));render();return}
+ if(a==="minutes"&&phase==="menu"){const m=Number(b.dataset.min);if([3,5,7].includes(m))settings.minutes=m;render();return}
+ if(a==="start"&&["menu","result"].includes(phase)){start();return}
  if(!G)return;
- if(a==="ready"){const to=G.passTo;if(phase==="pass"&&to){G.passTo=null;show(to.phase,to.who)}}
- else if(a==="digit")appendDigit(b.dataset.digit);
- else if(a==="clear"){G.entry="";G.error="";render()}
- else if(a==="delete"){G.entry=G.entry.slice(0,-1);G.error="";render()}
- else if(a==="random"){if(phase==="setup"){G.entry=randomItem(ALL);render()}}
- else if(a==="mask"){G.hiddenCode=!G.hiddenCode;render()}
- else if(a==="difficulty"){G.strong=b.dataset.value==="strong";render()}
- else if(a==="submit")submit();
- else if(a==="tab"){G.tab=Number(b.dataset.who);render()}
- else if(a==="count"){G.showCount=!G.showCount;render()}
- else if(a==="memo"){const n=Number(b.dataset.digit);G.memo[G.who][n]=(G.memo[G.who][n]+1)%3;keepMemoOpen=true;render()}
- else if(a==="again")start(G.mode,G.strong);
+ if(a==="reveal"&&phase==="pass")show("private");
+ else if(a==="next"&&phase==="private"){if(G.who+1===G.players)show("ready");else{G.who++;show("pass")}}
+ else if(a==="discuss"&&phase==="ready"){G.deadline=Date.now()+G.minutes*60000;show("board")}
+ else if(a==="mark"&&["board","guess"].includes(phase)){
+  if(!checkClock())return;
+  const no=Number(b.dataset.no);if(G.marked.has(no))G.marked.delete(no);else G.marked.add(no);
+  // スクロール位置を維持し、判定ではないマークだけを変更する。
+  const marked=G.marked.has(no);b.classList.toggle("suspect",marked);b.setAttribute("aria-pressed",String(marked));b.querySelector(".suspect-icon").textContent=marked?"!":"?";
+  const x=app.querySelector(".mark-count");if(x)x.textContent="疑い "+G.marked.size+" / 12枚";
+ }
+ else if(a==="guess"&&phase==="board"&&checkClock())show("guess");
+ else if(a==="board"&&phase==="guess"&&checkClock())show("board");
+ else if(a==="digit")append(b.dataset.d);
+ else if(a==="clear"&&phase==="guess"){G.entry="";G.feedback="";render()}
+ else if(a==="delete"&&phase==="guess"){G.entry=G.entry.slice(0,-1);G.feedback="";render()}
+ else if(a==="attempt")attempt();
+ else if(a==="confirm")confirmGuess();
+ else if(a==="pause")pause();
+ else if(a==="resume")resume();
 });
 document.addEventListener("keydown",e=>{
- if(modal){if(e.key==="Escape"){modal=false;render()}return}
- if(!["setup","guess"].includes(phase)||!G||e.ctrlKey||e.metaKey||e.altKey)return;
- if(/^[0-9]$/.test(e.key)){e.preventDefault();appendDigit(e.key)}
- else if(e.key==="Backspace"){e.preventDefault();G.entry=G.entry.slice(0,-1);G.error="";render()}
- else if(e.key==="Enter"&&e.target?.tagName!=="BUTTON"){e.preventDefault();submit()}
+ if(modal){if(e.key==="Escape"){modal=null;render()}return}
+ if(!G||phase!=="guess"||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(/^[0-9]$/.test(e.key)){e.preventDefault();append(e.key)}
+ else if(e.key==="Backspace"){e.preventDefault();G.entry=G.entry.slice(0,-1);render()}
+ else if(e.key==="Enter"&&e.target?.tagName!=="BUTTON"){e.preventDefault();attempt()}
 });
-setInterval(()=>{const el=document.getElementById("gameTime");if(el&&G&&G.start)el.textContent=fmt(Date.now()-G.start)},500);
+setInterval(checkClock,200);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkClock()});
 window.addEventListener("beforeunload",e=>{if(!["menu","result"].includes(phase)){e.preventDefault();e.returnValue=""}});
 render();
 })();
