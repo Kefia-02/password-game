@@ -1,411 +1,290 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#11171b">
-<title>パスワード破壊ゲーム</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101721">
+<title>暗号ブレイク | CODE BREAK</title>
 <style>
-:root{color-scheme:dark;--bg:#11171b;--panel:#1c252b;--raised:#222d34;--line:#34434b;--text:#eef4f6;--muted:#a1afb7;--accent:#c8f56b;--bad:#ff9b87;--warn:#f5c674;--radius:20px}
+:root{color-scheme:dark;--bg:#101721;--panel:#192431;--raised:#223040;--line:#344457;--muted:#a3b3c4;--text:#f0f5fa;--cyan:#86ebd6;--cyan-dark:#193f3a;--amber:#ffbf72;--pink:#fea5ae;--radius:18px}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -180px,#344b37 0,transparent 480px),var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",system-ui,sans-serif;line-height:1.55;-webkit-tap-highlight-color:transparent}
-button,textarea{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-button:disabled{cursor:default;opacity:.5}button{border:0}
-.shell{width:min(100%,1040px);margin:0 auto;padding:23px 20px max(32px,env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 25px}
-.brand{display:flex;align-items:center;gap:11px}
-.brand-mark{display:grid;place-items:center;flex-shrink:0;width:42px;height:42px;background:var(--accent);border-radius:12px;color:#14200e;font:900 19px ui-monospace,monospace;box-shadow:0 4px 16px #b9ef5a22;letter-spacing:-3px;padding-right:3px}
-.brand-title{font-size:21px;letter-spacing:-.045em;font-weight:900;margin:0;line-height:1.25}
-.brand-sub{font-size:11px;color:var(--muted);margin-top:3px}
-.ghost{background:none;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700;white-space:nowrap;min-height:42px}
-.ghost:hover{border-color:var(--muted);color:var(--text)}
-main{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0;box-shadow:0 8px 22px #0002}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.eyebrow{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.06em}
-.progress-count{font:800 28px ui-monospace,monospace;color:var(--accent);line-height:1}
-.progress-count span{font-size:16px;color:var(--muted);font-weight:600}
-.progress-track{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;margin:15px 0 11px;height:10px}
-.segment{border-radius:3px;background:#344047;transition:background .2s}
-.segment.passed{background:var(--accent)}.segment.failed{background:var(--bad)}.segment.current{background:var(--warn)}
-.status-line{min-height:22px;color:var(--muted);font-size:13px;font-weight:650}
-.divider{height:1px;background:var(--line);margin:17px 0}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.stat{padding:11px 10px;background:#141c20;border:1px solid #2c383f;border-radius:12px;min-width:0}
-.stat-label{display:block;color:var(--muted);font-size:11px;font-weight:700}
-.stat-value{display:block;font:800 19px ui-monospace,monospace;margin-top:5px;letter-spacing:-.05em;white-space:nowrap}
-.field-label{display:block;font-size:15px;font-weight:850;margin:0 0 10px}
-.field{border:2px solid #5d7565;background:#10171a;border-radius:15px;padding:12px 12px 9px;transition:border-color .18s,box-shadow .18s}
-.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px #c8f56b12}
-.field.regressed{border-color:var(--bad)}
-.field.won{border-color:var(--accent)}
-textarea{display:block;background:transparent;border:0;outline:none!important;width:100%;resize:vertical;min-height:78px;max-height:220px;padding:3px 0;color:var(--text);font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:23px;font-weight:700;line-height:1.55;overflow-wrap:anywhere;caret-color:var(--accent);letter-spacing:.01em}
-textarea::placeholder{font-family:inherit;font-size:17px;color:#75858e;font-weight:500;letter-spacing:0}
-textarea:disabled{opacity:1;-webkit-text-fill-color:var(--text)}
-.field-footer{display:flex;align-items:center;justify-content:space-between;min-height:36px;margin-top:4px;gap:8px}
-.character-count{font:700 12px ui-monospace,monospace;color:var(--muted)}
-.emoji-helper{background:#29382f;color:var(--accent);border:1px solid #455c3d;min-height:38px;padding:5px 10px;border-radius:9px;font-size:13px;font-weight:750}
-.helper-text{color:var(--muted);font-size:12px;line-height:1.6;margin:10px 0 0}
-.live-clock{display:flex;align-items:center;gap:9px;background:#2c2920;border:1px solid #5c4d2d;border-radius:12px;padding:10px 11px;margin-top:13px;color:var(--warn);font-size:12px;font-weight:700}
-.clock-token{font:900 18px ui-monospace,monospace;min-width:28px}
-.clock-hint{margin-left:auto;white-space:nowrap;font-size:11px}
-.rules-panel{display:flex;flex-direction:column;gap:12px}
-.rules-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.rules-head h2{font-size:17px;margin:0;font-weight:900}
-.rule-count{font-size:12px;color:var(--muted);font-weight:700}
-.challenge{background:#2d2b20;border:1px solid #655936;border-left:4px solid var(--warn);border-radius:15px;padding:16px;min-width:0}
-.rule-kicker{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:850;color:var(--warn);letter-spacing:.04em;margin-bottom:8px}
-.rule-kicker .pill{font:800 11px ui-monospace,monospace;background:#f5c67425;border-radius:5px;padding:3px 6px}
-.challenge h3{font-size:22px;line-height:1.34;font-weight:900;margin:0;overflow-wrap:anywhere}
-.rule-desc{margin:8px 0 0;font-size:13px;line-height:1.55;color:#c1c3b8;overflow-wrap:anywhere}
-.challenge .detail{margin-top:12px}
-.detail{display:inline-block;padding:4px 8px;background:#151a1c;border:1px solid #505448;color:var(--warn);border-radius:6px;font-size:12px;font-weight:700}
-.challenge.complete{background:#253728;border-color:#506a37;border-left-color:var(--accent)}
-.challenge.complete .rule-kicker,.challenge.complete .detail{color:var(--accent)}
-.challenge.complete h3{color:var(--accent)}
-.regression-list{display:grid;gap:8px}
-.group-label{font-size:12px;font-weight:850;color:var(--bad);margin:3px 0 0}
-.rule-card{display:flex;gap:11px;align-items:flex-start;border-radius:12px;padding:12px;background:#282522;border:1px solid #67453e;min-width:0}
-.rule-num{border-radius:8px;min-width:31px;height:31px;display:grid;place-items:center;background:#ff9b8718;color:var(--bad);font:800 13px ui-monospace,monospace;flex-shrink:0}
-.rule-card .rule-body{flex:1;min-width:0}
-.rule-title{font-size:14px;font-weight:800;overflow-wrap:anywhere}
-.rule-meta{font-size:12px;color:#c7aaa4;margin-top:3px;overflow-wrap:anywhere}
-details{border:1px solid #35434a;border-radius:12px;background:#161e22}
-summary{cursor:pointer;padding:12px;color:var(--muted);font-size:13px;font-weight:800;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:47px;touch-action:manipulation}
-summary::-webkit-details-marker{display:none}
-summary:after{content:"＋";font-family:system-ui;font-size:16px;color:var(--muted)}
-details[open]>summary:after{content:"－"}
-#passedList{display:grid;padding:0 12px 10px}
-.passed-row{display:flex;align-items:center;gap:9px;font-size:12px;padding:8px 0;color:#d9e2dc;border-top:1px solid #303b3f}
-.passed-row .tick{color:var(--accent);font-weight:900;flex-shrink:0}
-.passed-row .number{font:700 11px ui-monospace,monospace;color:var(--muted);flex-shrink:0}
-.passed-row .passed-title{min-width:0;overflow-wrap:anywhere}
-.locked{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px;padding:1px 3px}
-.locked-dots{font:900 17px ui-monospace,monospace;letter-spacing:2px;color:#58676d}
-#result{background:linear-gradient(140deg,#283d27,#1b2b26);border:1px solid #63854b;border-radius:15px;padding:18px}
-.result-top{font-size:12px;color:var(--accent);font-weight:850}
-#result h2{font-size:25px;margin:3px 0 8px;letter-spacing:-.035em}
-.result-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}
-.result-stats>div{border:1px solid #4c6349;background:#17251d;padding:10px;border-radius:10px}
-.result-stats strong{display:block;font:850 22px ui-monospace,monospace;color:var(--accent);margin-top:3px}
-.primary{min-height:48px;width:100%;padding:12px 14px;border-radius:12px;background:var(--accent);color:#19230f;font-weight:900;letter-spacing:.02em}
-.primary:hover{background:#d6ff8b}
-.secondary{min-height:45px;width:100%;margin-top:8px;border-radius:12px;background:#19291f;color:var(--text);border:1px solid #587347;font-weight:750}
-#copyNotice{font-size:12px;color:var(--accent);margin:8px 0 0;min-height:18px}
-#shareFallback{font-size:13px;min-height:90px;background:#17251d;border:1px solid #587347;border-radius:8px;padding:8px;margin-top:8px}
-.modal-shade{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#080b0cba;z-index:10;backdrop-filter:blur(5px)}
-.modal{max-width:390px;width:100%;background:var(--panel);padding:22px;border:1px solid #536066;border-radius:20px;box-shadow:0 24px 80px #0009}
-.modal h2{font-size:20px;margin:0 0 8px}
-.modal p{font-size:13px;margin:0 0 17px;color:var(--muted)}
-.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.modal-cancel,.modal-confirm{min-height:46px;border-radius:10px;font-weight:800}
-.modal-cancel{border:1px solid var(--line);background:#192227;color:var(--text)}
-.modal-confirm{background:var(--bad);color:#241611}
-[hidden]{display:none!important}
-@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
-.shake{animation:shake .28s ease-out}
-@keyframes flash{from{transform:translateY(3px);opacity:.65}to{transform:translateY(0);opacity:1}}
-.new-rule{animation:flash .24s ease-out}
-@media(min-width:760px){.shell{padding:38px 25px 50px}header{margin-bottom:34px}.brand-title{font-size:27px}.brand-mark{width:48px;height:48px}main{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:start;gap:21px}.panel{padding:24px}.rules-panel{min-height:320px}.challenge h3{font-size:24px}textarea{min-height:100px;font-size:26px}}
-@media(max-width:380px){.shell{padding:16px 12px 25px}.panel{padding:15px}.brand-title{font-size:18px}.brand-mark{width:36px;height:36px}.brand-sub{font-size:10px}header{margin-bottom:17px}.ghost{padding:8px;font-size:11px}.stat{padding:8px}.stat-value{font-size:17px}.challenge{padding:13px}.challenge h3{font-size:19px}.clock-hint{font-size:10px}}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;color:var(--text);background:radial-gradient(ellipse at 50% -160px,#234651 0,transparent 430px),var(--bg);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.5;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}button:disabled{cursor:default}
+.shell{width:min(100%,960px);margin:0 auto;padding:23px 16px max(26px,env(safe-area-inset-bottom))}
+.header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
+.brand{display:flex;gap:10px;align-items:center;min-width:0}.brand-mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--cyan);color:#123a35;flex-shrink:0;font:900 20px ui-monospace,monospace;letter-spacing:-2px}
+.brand-name{font:850 20px/1.05 ui-monospace,monospace;letter-spacing:.025em}.brand-jp{font-size:11px;font-weight:700;color:var(--muted);margin-top:3px}.ghost{border:1px solid var(--line);border-radius:11px;padding:8px 12px;min-height:40px;background:#16212d;color:var(--muted);font-size:12px;font-weight:800}.ghost:active{background:var(--raised)}.ghost:disabled{opacity:.5}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:16px;min-width:0}
+h1,h2,h3,p{margin:0}h2{font-weight:900;font-size:21px;letter-spacing:-.04em}h3{font-size:15px;font-weight:850}
+.muted{color:var(--muted);font-size:12px}.caption{font-size:11px;color:var(--muted);font-weight:750}
+.menu{max-width:640px;margin:auto;display:grid;gap:14px}
+.hero{padding:20px 19px 18px;background:linear-gradient(135deg,#1b3540,#1a2532 75%);border-color:#395968}
+.hero h1{font-size:clamp(27px,6.5vw,40px);letter-spacing:-.055em;line-height:1.15;font-weight:950;margin-bottom:8px}
+.hero p{color:#b4c6d3;font-size:13px;line-height:1.6}
+.demo-title{margin-top:16px;color:#a5bdc8;font-size:11px;font-weight:800}.demo{display:flex;align-items:center;gap:5px;margin:9px 0;flex-wrap:wrap}
+.demo-digit{display:grid;place-items:center;width:37px;height:43px;border:1px solid #627182;background:#14212b;border-radius:9px;font:850 24px/1 ui-monospace,monospace}.demo-digit.exact{color:var(--cyan);background:#153d37;border-color:var(--cyan)}.demo-result{margin-left:5px;display:flex;gap:5px;flex-wrap:wrap}.mode-grid{display:grid;gap:10px}
+.mode-btn{display:flex;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);padding:15px;gap:14px;border-radius:15px;min-height:85px;box-shadow:0 3px 13px #0002}
+.mode-btn.primary-mode{border-color:#4e8f84;background:linear-gradient(110deg,#1d3c3c,#192431)}
+.mode-btn:active{transform:scale(.985)}.mode-icon{width:44px;height:44px;background:#283a4c;border-radius:12px;display:grid;place-items:center;font:850 21px ui-monospace,monospace;flex-shrink:0;color:var(--cyan)}.primary-mode .mode-icon{background:var(--cyan);color:#163b35}.mode-copy{flex:1;min-width:0}.mode-title{display:block;font-size:18px;font-weight:900}.mode-desc{display:block;font-size:12px;color:var(--muted);margin-top:3px}.arrow{font-size:21px;color:#8297a9}
+.rule-legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.clue{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:7px;padding:4px 7px;white-space:nowrap;font-size:11px;font-weight:800;line-height:1.4}
+.clue.exact{background:#193e39;color:var(--cyan);border:1px solid #35776b}.clue.partial{background:#3c3124;color:var(--amber);border:1px solid #785e3d}.clue strong{font:900 16px/1.1 ui-monospace,monospace}
+.rule-copy{margin-top:7px;color:var(--muted);font-size:12px;line-height:1.65}
+.setup,.pass-page,.end-page{max-width:520px;margin:auto}
+.setup-head{margin-bottom:14px}.setup-head p{margin-top:5px}
+.diff-switch{display:flex;border-radius:11px;background:#13202b;border:1px solid var(--line);padding:4px;gap:3px;margin:12px 0}.diff-switch button{flex:1;padding:9px;border-radius:8px;background:transparent;color:var(--muted);font-weight:850;font-size:13px}.diff-switch button.selected{background:var(--cyan);color:#123832}
+.game{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.game-left,.game-right{display:grid;gap:12px;min-width:0;align-content:start}
+.scoreboard{display:grid;gap:12px}.round-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.round-name{font-size:12px;color:#bbccd7;font-weight:850}.round-num{font:850 26px/1.1 ui-monospace,monospace;color:var(--cyan)}.round-num small{font-size:15px;color:var(--muted)}
+.round-progress{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;height:6px}.round-progress i{border-radius:2px;background:#334456}.round-progress i.used{background:var(--cyan)}.round-progress i.active{background:#b4c9d8}
+.duel-score{display:grid;grid-template-columns:1fr 1fr;gap:7px}.score-player{background:#131e2b;border:1px solid #2d4050;border-radius:12px;padding:10px;min-width:0}.score-player.on{border-color:#5b9c8f;background:#173533}.score-player .name{display:flex;align-items:center;gap:5px;justify-content:space-between;font-size:13px;font-weight:800}.score-player .info{font-size:11px;color:var(--muted);margin-top:5px}.turn-pip{height:7px;width:7px;border-radius:50%;background:var(--cyan)}
+.code-panel{padding:15px}.code-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.code-title{font-weight:900;font-size:16px}.entry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:7px 0 10px}
+.digit-box{height:clamp(53px,15vw,76px);display:grid;place-items:center;background:#101c27;color:var(--text);border:2px solid #34475b;border-radius:12px;font:850 clamp(27px,9vw,41px)/1 ui-monospace,monospace;position:relative}
+.digit-box.filled{border-color:#579d90;color:#e8fff8;background:#182f35}.digit-box.next{border-color:var(--cyan);box-shadow:0 0 0 3px #86ebd619}.digit-box.empty:before{content:"";height:2px;width:15px;border-radius:1px;background:#536678}
+.keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.key{background:#263648;border:1px solid #3b5064;border-radius:11px;height:clamp(41px,11vw,55px);font:780 23px/1 ui-monospace,monospace;box-shadow:0 2px 0 #121b25}
+.key:active:not(:disabled){background:var(--cyan);color:#14332e;transform:translateY(1px)}.key:disabled{opacity:.35}
+.key.action{font:750 12px/1 system-ui,sans-serif;color:var(--muted);background:#15212d;box-shadow:none}
+.actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}.actions.two{grid-template-columns:1fr 1fr}
+.main-btn,.outline-btn{width:100%;min-height:47px;padding:11px 12px;border-radius:11px;font-weight:900;font-size:15px}
+.main-btn{background:var(--cyan);color:#14352e;box-shadow:0 4px 10px #0002}.main-btn:disabled{background:#263e45;color:#73919b;box-shadow:none}.main-btn:active:not(:disabled){background:#bcffed}
+.outline-btn{background:#162330;border:1px solid #455b6f;color:var(--text)}.outline-btn:active{background:var(--raised)}
+.hint{color:var(--muted);font-size:11px;margin-top:8px}.error{color:var(--pink);font-size:12px;font-weight:750;min-height:0}.error:empty{display:none}
+.history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.history-title{font-size:16px;font-weight:900}
+.history-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:8px}.history-tabs button{flex:1;background:none;color:var(--muted);font-size:12px;font-weight:850;padding:8px 3px;border-bottom:2px solid transparent}.history-tabs button.selected{color:var(--cyan);border-color:var(--cyan)}
+.hist{display:grid;gap:7px}.hist-row{display:flex;align-items:center;gap:7px;padding:8px 7px;background:#131f2a;border:1px solid #304253;border-radius:10px;min-width:0}.hist-row.latest{border-color:#568f85}.hist-no{font:750 11px ui-monospace,monospace;color:var(--muted);min-width:18px}
+.hist-code{display:flex;gap:3px;flex:1;min-width:0}.hist-code b{display:grid;place-items:center;min-width:20px;width:clamp(20px,6vw,31px);height:32px;background:#263647;border-radius:6px;font:850 19px/1 ui-monospace,monospace}.hist-row .clue{padding:4px 5px;font-size:10px;gap:3px}.hist-row .clue strong{font-size:15px}
+.empty-history{padding:23px 6px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed #384e60;border-radius:11px}
+.latest-summary{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;background:#131f2a;border-radius:10px;padding:8px 9px;margin-bottom:11px}.latest-code{font:800 17px ui-monospace,monospace;letter-spacing:.1em}
+.memo{border:1px solid var(--line);border-radius:13px;padding:0 12px;background:var(--panel)}
+.memo summary{cursor:pointer;padding:12px 0;font-size:13px;color:#c3d1de;font-weight:800}.memo-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 12px}.memo-num{background:#243546;min-height:36px;border-radius:7px;border:1px solid #40546a;font:800 15px ui-monospace,monospace;position:relative}.memo-num.yes{color:var(--cyan);border-color:#589d91;background:#21443e}.memo-num.no{color:var(--pink);border-color:#895864;background:#392c36;text-decoration:line-through}.memo-no{font-size:10px;color:var(--muted);margin-bottom:8px}
+.pass-page{text-align:center;display:grid;gap:16px;padding:27px 18px 22px;margin-top:20px}.pass-mark{width:76px;height:76px;display:grid;place-items:center;border-radius:23px;margin:auto;background:#203b3b;border:1px solid #5a9083;color:var(--cyan);font:900 30px ui-monospace,monospace}.pass-page h2{font-size:27px}.pass-page p{color:var(--muted);font-size:14px}
+.ai-wait{display:grid;gap:12px;padding:26px 12px;text-align:center;justify-items:center;min-height:160px}.ai-loader{display:flex;gap:6px;align-items:center}.ai-loader i{height:9px;width:9px;border-radius:50%;background:var(--cyan);animation:pulse 1s infinite}.ai-loader i:nth-child(2){animation-delay:.15s}.ai-loader i:nth-child(3){animation-delay:.3s}
+@keyframes pulse{0%,100%{opacity:.35;transform:translateY(1px)}50%{opacity:1;transform:translateY(-5px)}}
+.end-page{display:grid;gap:12px}.result-hero{background:linear-gradient(140deg,#26423d,#1a2932);border-color:#588e7e;text-align:center;padding:24px 16px}.result-hero.fail{background:linear-gradient(140deg,#3c2932,#202b38);border-color:#875462}.result-hero h1{font-size:clamp(29px,9vw,40px);letter-spacing:-.04em;line-height:1.2;font-weight:950;color:var(--cyan)}.result-hero.fail h1{color:var(--pink)}.result-hero p{margin-top:8px;font-size:13px;color:#bbcbd5}.result-codes{display:grid;gap:8px;margin-top:19px}.result-code{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#111e29;padding:13px;border:1px solid #3c535c;border-radius:12px;font-size:12px;font-weight:750;text-align:left}.result-code b{font:900 26px/1 ui-monospace,monospace;letter-spacing:.12em;color:var(--text)}.result-time{margin-top:14px;color:var(--muted);font-size:12px}
+.result-actions{display:grid;gap:8px}.result-actions .outline-btn{font-size:14px}
+.modal-bg{position:fixed;inset:0;background:#080d15be;z-index:30;display:grid;place-items:center;padding:16px;backdrop-filter:blur(4px)}.modal{width:min(100%,380px);display:grid;gap:14px;background:var(--panel);border:1px solid #5a6d7d;border-radius:18px;padding:20px;box-shadow:0 15px 60px #0008}.modal p{font-size:13px;color:var(--muted)}.modal button{font-size:14px}.modal .danger{background:var(--pink);color:#3d1920}
+.stage-added{animation:slide .21s ease-out}@keyframes slide{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:720px){.shell{padding:32px 22px 50px}.header{margin-bottom:27px}.brand-name{font-size:25px}.brand-mark{width:44px;height:44px}.game{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:16px}.panel{padding:19px}.key{height:53px}.digit-box{height:72px}.game-left,.game-right{gap:14px}.menu{gap:18px}.mode-grid{grid-template-columns:repeat(3,1fr)}.mode-btn{display:grid;justify-items:start;padding:16px;gap:11px}.mode-title{font-size:17px}.mode-btn .arrow{display:none}.hero{padding:25px}.demo-digit{width:45px;height:49px}.pass-page{padding:28px}.hist-row{padding:9px}.hist-code b{width:31px}}
+@media(max-width:360px){.shell{padding:15px 10px 24px}.panel{padding:12px}.header{margin-bottom:13px}.brand-name{font-size:18px}.key{height:42px}.clue{font-size:10px}.hist-row{gap:4px;padding:7px 5px}.hist-code{gap:2px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="shell">
-<header>
-  <div class="brand"><div class="brand-mark" aria-hidden="true">#!</div><div><h1 class="brand-title">パスワード破壊ゲーム</h1><div class="brand-sub">条件をすべて突破せよ。</div></div></div>
-  <button class="ghost" id="resetBtn" type="button">↻ やり直す</button>
-</header>
-<main>
-  <section class="panel" aria-label="パスワード入力と進行状況">
-    <div class="row"><span class="eyebrow">突破状況</span><div class="progress-count" id="progressCount">0<span> / 16</span></div></div>
-    <div class="progress-track" id="progressTrack" role="progressbar" aria-label="条件の達成数" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0"></div>
-    <div class="status-line" id="statusLine" role="status" aria-live="polite">まずはパスワードを入力してください。</div>
-    <div class="divider"></div>
-    <div class="stats">
-      <div class="stat"><span class="stat-label">経過時間</span><span class="stat-value" id="elapsed">00:00</span></div>
-      <div class="stat"><span class="stat-label">試行回数</span><span class="stat-value" id="attempts">0</span></div>
-      <div class="stat"><span class="stat-label">違反中</span><span class="stat-value" id="failCount">1</span></div>
-    </div>
-    <div class="divider"></div>
-    <label class="field-label" for="password">パスワード</label>
-    <div class="field" id="field">
-      <textarea id="password" rows="2" maxlength="500" placeholder="ここに入力..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" aria-describedby="inputHint" autofocus></textarea>
-      <div class="field-footer"><span class="character-count" id="charCount">0 文字</span><button id="emojiBtn" type="button" class="emoji-helper" hidden></button></div>
-    </div>
-    <p class="helper-text" id="inputHint">入力変更1回＝1試行。実際のパスワードは入力しないでください。</p>
-    <div class="live-clock" id="liveClock" hidden><span>時刻コード</span><span class="clock-token" id="clockToken"></span><span class="clock-hint" id="clockHint"></span></div>
-  </section>
-  <section class="panel rules-panel" aria-label="ルール">
-    <div class="rules-head"><h2>ルール</h2><span class="rule-count" id="ruleCount">1 / 16 公開済み</span></div>
-    <div class="challenge" id="challenge" aria-live="polite">
-      <div class="rule-kicker"><span class="pill" id="challengeNumber">01</span><span id="challengeLabel">現在の条件</span></div>
-      <h3 id="challengeTitle">5文字以上</h3>
-      <p class="rule-desc" id="challengeDesc">パスワードは5文字以上にしてください。</p>
-      <div class="detail" id="challengeDetail">現在 0文字</div>
-    </div>
-    <div id="result" hidden>
-      <div class="result-top">ALL CONDITIONS SATISFIED</div>
-      <h2>完全突破！</h2>
-      <div>16の条件をすべてクリアしました。</div>
-      <div class="result-stats">
-        <div><span class="stat-label">クリアタイム</span><strong id="finalTime">00:00</strong></div>
-        <div><span class="stat-label">試行回数</span><strong id="finalAttempts">0</strong></div>
-      </div>
-      <button id="copyBtn" class="primary" type="button">結果をコピー</button>
-      <textarea id="shareFallback" aria-label="コピー用の結果テキスト" readonly hidden></textarea>
-      <p id="copyNotice" role="status"></p>
-      <button id="againBtn" class="secondary" type="button">別のルールに挑戦</button>
-    </div>
-    <div class="regression-list" id="regressionList" aria-label="違反中の過去の条件"></div>
-    <details id="passedDetails">
-      <summary><span id="passedSummary">達成済み 0件</span></summary>
-      <div id="passedList"></div>
-    </details>
-    <div class="locked" id="locked"><span class="locked-dots" aria-hidden="true">•••</span><span id="lockedText">未解放の条件：15件</span></div>
-  </section>
-</main>
-</div>
-<div id="resetModal" class="modal-shade" role="presentation" hidden>
-  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetDesc">
-    <h2 id="resetTitle">最初からやり直しますか？</h2>
-    <p id="resetDesc">今の入力と達成状況が消え、新しい条件でゲームを開始します。</p>
-    <div class="modal-actions"><button class="modal-cancel" id="cancelReset" type="button">続ける</button><button class="modal-confirm" id="confirmReset" type="button">やり直す</button></div>
-  </div>
-</div>
-<noscript><p style="padding:20px">このゲームを遊ぶにはJavaScriptを有効にしてください。</p></noscript>
+<div class="shell" id="app"></div>
+<noscript>JavaScriptを有効にしてください。</noscript>
 <script>
-(() => {
-  "use strict";
-  const TOTAL = 16;
-  const $ = id => document.getElementById(id);
-  const input = $("password"), field = $("field");
-  const weekdays = ["sun","mon","tue","wed","thu","fri","sat"];
-  const romanChoices = ["IV","VI","IX","XI"];
-  const emojiChoices = ["🧨","🚀","🔥","👾","🐙","💎"];
-  const symbolChoices = ["#","@","!","%","&"];
-  const segmenter = typeof Intl !== "undefined" && typeof Intl.Segmenter === "function" ? new Intl.Segmenter("ja",{granularity:"grapheme"}) : null;
-  const chars = str => segmenter ? Array.from(segmenter.segment(str),part => part.segment) : Array.from(str);
-  const sumDigits = str => Array.from(str.match(/[0-9]/g) || []).reduce((sum,n)=>sum+Number(n),0);
-  const pick = array => array[Math.floor(Math.random()*array.length)];
-  const pad = n => String(n).padStart(2,"0");
-  const nowContext = (d=new Date()) => ({
-    weekday:weekdays[d.getDay()],
-    date:d.toLocaleDateString("ja-JP",{month:"numeric",day:"numeric",weekday:"short"}),
-    code:"m"+(d.getMinutes()%10),
-    minuteLeft:60-d.getSeconds()
-  });
-  const formatTime = ms => {
-    const s=Math.max(0,Math.floor(ms/1000));
-    return [pad(Math.floor(s/60)),pad(s%60)].join(":");
-  };
-  let config, rules, unlocked, value, startAt, finishAt, attempts, won, previousPass, lastRenderKey, resetFocus, composing=false, previousContext;
-  const segments = Array.from({length:TOTAL},()=> {
-    const el=document.createElement("div");el.className="segment";el.setAttribute("aria-hidden","true");$("progressTrack").append(el);return el;
-  });
-  function buildRules(c){
-    return [
-      {title:()=> "5文字以上",desc:()=> "パスワードは5文字以上にしてください。",test:p=>chars(p).length>=5,detail:p=>"現在 "+chars(p).length+"文字"},
-      {title:()=> "英大文字を含める",desc:()=> "A〜Zの英大文字を最低1文字使ってください。",test:p=>/[A-Z]/.test(p)},
-      {title:()=> "数字を含める",desc:()=> "0〜9の数字を最低1つ使ってください。",test:p=>/[0-9]/.test(p)},
-      {title:()=> "記号を入れる",desc:()=> "!, @, #, $, %, ^, &, *, ?, +, - のいずれかを含めてください。",test:p=>/[!@#$%^&*?+\-]/.test(p)},
-      {title:()=> "数字の合計を "+c.sum+" にする",desc:()=> "パスワード内のすべての数字を1桁ずつ足してください。例：18 は 1＋8＝9。",test:p=>sumDigits(p)===c.sum,detail:p=>"現在の合計 "+sumDigits(p)+" / "+c.sum},
-      {title:x=>"今日の曜日「"+x.weekday+"」を含める",desc:x=>x.date+"。指定の英小文字3文字を、そのまま入れてください。",test:(p,x)=>p.includes(x.weekday)},
-      {title:()=> "ローマ数字「"+c.roman+"」を含める",desc:()=> "大文字のローマ数字を、順番どおりに並べてください。",test:p=>p.includes(c.roman)},
-      {title:()=> "指定の絵文字 "+c.emoji+" を入れる",desc:()=> "入力欄の絵文字ボタンからも追加できます。",test:p=>chars(p).includes(c.emoji)},
-      {title:()=> "空白と Q を禁止",desc:()=> "スペース、改行、タブ、および q・Q を使わないでください。",test:p=>!/[\s\u200BqQ]/u.test(p)},
-      {title:x=>"時刻コード「"+x.code+"」を含める",desc:()=> "m の直後に現在の分の一の位。毎分変わります。数字の合計も守ってください。",test:(p,x)=>p.includes(x.code),detail:(_p,x)=>"次の更新まで "+x.minuteLeft+"秒"},
-      {title:()=> "最初の文字を「"+c.symbol+"」にする",desc:()=> "パスワードの先頭を指定された記号にしてください。",test:p=>chars(p)[0]===c.symbol},
-      {title:()=> "最後の文字を "+c.emoji+" にする",desc:()=> "指定の絵文字をパスワードの一番最後に置いてください。",test:p=>chars(p).at(-1)===c.emoji},
-      {title:x=>"曜日とローマ数字をつなげる",desc:x=>"「"+x.weekday+c.roman+"」の形で、間に何も入れずに並べてください。",test:(p,x)=>p.includes(x.weekday+c.roman)},
-      {title:()=> "ちょうど18文字にする",desc:()=> "絵文字も1文字として、パスワード全体を18文字ぴったりにしてください。",test:p=>chars(p).length===18,detail:p=>"現在 "+chars(p).length+" / 18文字"},
-      {title:()=> "同じ文字を連続させない",desc:()=> "隣り合う文字はすべて別にしてください。例：AA や 11 は禁止です。",test:p=>{const a=chars(p);return a.every((v,i)=>i===0||a[i-1]!==v)}},
-      {title:()=> "最後の3文字を「"+c.symbol+"0"+c.emoji+"」にする",desc:()=> "先頭と同じ記号、数字の0、指定の絵文字で締めくくってください。他の条件もすべて満たす必要があります。",test:p=>p.endsWith(c.symbol+"0"+c.emoji)}
-    ];
-  }
-  function newGame(focus=false) {
-    config={sum:23+Math.floor(Math.random()*6),roman:pick(romanChoices),emoji:pick(emojiChoices),symbol:pick(symbolChoices)};
-    rules=buildRules(config);unlocked=1;value="";startAt=null;finishAt=null;attempts=0;won=false;previousPass=[];lastRenderKey="";previousContext=nowContext();composing=false;
-    input.disabled=false;input.value="";field.classList.remove("shake","regressed","won");
-    $("result").hidden=true;$("copyNotice").textContent="";$("shareFallback").hidden=true;$("shareFallback").value="";
-    $("passedDetails").open=false;$("emojiBtn").textContent=config.emoji+" を追加";
-    render(previousContext);
-    updateStats();
-    if(focus)input.focus();
-  }
-  function updateStats(){
-    $("elapsed").textContent=formatTime(startAt===null?0:(finishAt??performance.now())-startAt);
-    $("attempts").textContent=String(attempts);
-  }
-  function checkText(){
-    if(won||composing)return;
-    const next=input.value;
-    if(next!==value){
-      value=next;
-      if(startAt===null)startAt=performance.now();
-      attempts++;
-    }
-    render(nowContext());
-    updateStats();
-  }
-  function render(ctx){
-    if(won)return;
-    const initialUnlocked=unlocked;
-    const tests=rules.map(r=>r.test(value,ctx));
-    // 新しい条件は、それまでの全条件が満たされたときにのみ解放する。
-    while(unlocked<TOTAL && tests.slice(0,unlocked).every(Boolean))unlocked++;
-    const visible=tests.slice(0,unlocked);
-    const satisfied=visible.filter(Boolean).length;
-    const failures=visible.reduce((a,ok,i)=>ok?a:(a.push(i),a),[]);
-    const regressions=failures.filter(i=>i<unlocked-1);
-    const regressed=tests.some((ok,i)=>i<initialUnlocked&&previousPass[i]===true&&!ok);
-    previousPass=visible.slice();
-    const done=unlocked===TOTAL && satisfied===TOTAL;
-    field.classList.toggle("regressed",regressions.length>0);
-    if(regressed){field.classList.remove("shake");void field.offsetWidth;field.classList.add("shake")}
-    segments.forEach((seg,i)=>{
-      seg.className="segment"+(i>=unlocked?"":tests[i]?" passed":i===unlocked-1?" current":" failed");
-    });
-    $("progressCount").firstChild.nodeValue=String(satisfied);
-    $("progressTrack").setAttribute("aria-valuenow",satisfied);
-    $("ruleCount").textContent=unlocked+" / "+TOTAL+" 公開済み";
-    $("failCount").textContent=String(failures.length);
-    $("charCount").textContent=chars(value).length+" 文字";
-    const status=done?"全16条件を突破！":regressions.length?regressions.length+"件の以前の条件が崩れています。":unlocked>initialUnlocked?"新しい条件が解放されました。":visible.at(-1)?"以前の条件を直してください。":"現在の条件に挑戦中";
-    if($("statusLine").textContent!==status)$("statusLine").textContent=status;
-    $("emojiBtn").hidden=unlocked<8||done;
-    $("liveClock").hidden=unlocked<10||done;
-    if(unlocked>=10){$("clockToken").textContent=ctx.code;$("clockHint").textContent="あと "+ctx.minuteLeft+"秒で更新"}
-    $("locked").hidden=unlocked===TOTAL;
-    $("lockedText").textContent="未解放の条件："+(TOTAL-unlocked)+"件";
-    const active=rules[unlocked-1];
-    const currentTitle=active.title(ctx);
-    const challenge=$("challenge");
-    challenge.classList.toggle("complete",visible.at(-1));
-    if(unlocked!==initialUnlocked){challenge.classList.remove("new-rule");void challenge.offsetWidth;challenge.classList.add("new-rule")}
-    const label=done?"最終条件クリア":visible.at(-1)?"現在の条件・達成":"現在の条件";
-    $("challengeNumber").textContent=pad(unlocked);
-    $("challengeLabel").textContent=label;
-    $("challengeTitle").textContent=currentTitle;
-    $("challengeDesc").textContent=active.desc(ctx);
-    const currentDetail=active.detail?.(value,ctx);
-    $("challengeDetail").hidden=!currentDetail;
-    $("challengeDetail").textContent=currentDetail||"";
-    // タイマーの秒表示だけで一覧を作り直さない。
-    const renderKey=JSON.stringify([unlocked,visible,value,ctx.weekday,ctx.code]);
-    if(renderKey!==lastRenderKey){
-      lastRenderKey=renderKey;
-      renderRegressions(regressions,ctx);
-      renderPassed(visible,ctx);
-    }
-    previousContext=ctx;
-    if(done)win();
-  }
-  function renderRegressions(indices,ctx){
-    const root=$("regressionList");root.replaceChildren();
-    if(!indices.length)return;
-    const heading=document.createElement("div");heading.className="group-label";heading.textContent="違反中の以前の条件";root.append(heading);
-    for(const i of indices){
-      const rule=rules[i];
-      const row=document.createElement("div");row.className="rule-card";
-      const num=document.createElement("div");num.className="rule-num";num.textContent=pad(i+1);
-      const body=document.createElement("div");body.className="rule-body";
-      const title=document.createElement("div");title.className="rule-title";title.textContent=rule.title(ctx);
-      const meta=document.createElement("div");meta.className="rule-meta";meta.textContent=rule.detail?.(value,ctx)||rule.desc(ctx);
-      body.append(title,meta);row.append(num,body);root.append(row);
-    }
-  }
-  function renderPassed(visible,ctx){
-    const root=$("passedList");root.replaceChildren();
-    const passed=visible.reduce((a,ok,i)=>ok?(a.push(i),a):a,[]);
-    $("passedSummary").textContent="達成済み "+passed.length+"件";
-    $("passedDetails").hidden=passed.length===0;
-    for(const i of passed){
-      const row=document.createElement("div");row.className="passed-row";
-      const icon=document.createElement("span");icon.className="tick";icon.textContent="✓";icon.setAttribute("aria-hidden","true");
-      const number=document.createElement("span");number.className="number";number.textContent=pad(i+1);
-      const title=document.createElement("span");title.className="passed-title";title.textContent=rules[i].title(ctx);
-      row.append(icon,number,title);root.append(row);
-    }
-  }
-  function win(){
-    won=true;finishAt=performance.now();if(startAt===null)startAt=finishAt;
-    input.disabled=true;field.classList.remove("regressed","shake");field.classList.add("won");
-    $("result").hidden=false;
-    $("finalTime").textContent=formatTime(finishAt-startAt);
-    $("finalAttempts").textContent=String(attempts);
-    updateStats();
-    // スマホでは入力キーボードが閉じた後、結果カードを確認できる位置へ。
-    input.blur();
-    requestAnimationFrame(()=>{if(won)$("result").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
-  }
-  function resultText(){
-    return "パスワード破壊ゲーム 完全突破！\nクリア：16/16\nタイム："+formatTime(finishAt-startAt)+"\n試行回数："+attempts+"回";
-  }
-  async function copyResult(){
-    if(!won)return;
-    const text=resultText();
-    try{
-      if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);$("copyNotice").textContent="コピーしました。";return}
-    }catch{}
-    const fallback=$("shareFallback");fallback.value=text;fallback.hidden=false;fallback.focus();fallback.select();fallback.setSelectionRange(0,text.length);
-    let copied=false;
-    try{copied=typeof document.execCommand==="function"&&document.execCommand("copy")}catch{}
-    if(copied){fallback.hidden=true;$("copyBtn").focus();$("copyNotice").textContent="コピーしました。"}
-    else{$("copyNotice").textContent="上のテキストを長押ししてコピーしてください。"}
-  }
-  function openReset(){
-    if(startAt===null&&!value&&!won&&unlocked===1){newGame(true);return}
-    resetFocus=document.activeElement;
-    $("resetModal").hidden=false;
-    $("cancelReset").focus();
-  }
-  function closeReset(restore=true){
-    $("resetModal").hidden=true;
-    if(restore&&resetFocus instanceof HTMLElement)resetFocus.focus();
-  }
-  input.addEventListener("compositionstart",()=>{composing=true});
-  input.addEventListener("compositionend",()=>{composing=false;checkText()});
-  input.addEventListener("input",checkText);
-  $("emojiBtn").addEventListener("pointerdown",e=>e.preventDefault());
-  $("emojiBtn").addEventListener("click",()=>{
-    if(won)return;
-    const start=input.selectionStart??value.length,end=input.selectionEnd??start;
-    if(input.value.length-(end-start)+config.emoji.length>input.maxLength)return;
-    input.setRangeText(config.emoji,start,end,"end");
-    input.focus();checkText();
-  });
-  $("resetBtn").addEventListener("click",openReset);
-  $("againBtn").addEventListener("click",openReset);
-  $("cancelReset").addEventListener("click",()=>closeReset());
-  $("confirmReset").addEventListener("click",()=>{closeReset(false);newGame(true);window.scrollTo({top:0,behavior:"auto"})});
-  $("resetModal").addEventListener("keydown",e=>{
-    if(e.key==="Escape"){e.preventDefault();closeReset();return}
-    if(e.key==="Tab"){e.preventDefault();const to=document.activeElement===$("cancelReset")?$("confirmReset"):$("cancelReset");to.focus()}
-  });
-  $("resetModal").addEventListener("click",e=>{if(e.target===$("resetModal"))closeReset()});
-  $("copyBtn").addEventListener("click",copyResult);
-  // 時刻のルールを使うため、入力していない間も現在時刻を再確認する。
-  function tick(){
-    if(won)return;
-    updateStats();
-    if(!composing){
-      const ctx=nowContext();
-      if(ctx.weekday!==previousContext.weekday||ctx.code!==previousContext.code||ctx.date!==previousContext.date)render(ctx);
-      else if(unlocked>=10&&ctx.minuteLeft!==previousContext.minuteLeft){
-        $("clockHint").textContent="あと "+ctx.minuteLeft+"秒で更新";
-        if(unlocked===10)$("challengeDetail").textContent="次の更新まで "+ctx.minuteLeft+"秒";
-        previousContext=ctx;
-      }
-    }
-  }
-  setInterval(tick,250);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
-  window.addEventListener("beforeunload",e=>{
-    if(!won&&value.length){e.preventDefault();e.returnValue=""}
-  });
-  newGame();
+(()=>{
+"use strict";
+const LENGTH=4, LIMIT=8, DIGITS="0123456789";
+const ALL=[];
+function enumerate(prefix=""){
+ if(prefix.length===LENGTH){ALL.push(prefix);return}
+ for(const d of DIGITS)if(!prefix.includes(d))enumerate(prefix+d);
+}
+enumerate();
+const randomItem=a=>a[Math.floor(Math.random()*a.length)];
+const valid=s=>typeof s==="string"&&/^[0-9]{4}$/.test(s)&&new Set(s).size===4;
+function score(secret,guess){
+ let exact=0, present=0;
+ for(let i=0;i<LENGTH;i++){if(secret[i]===guess[i])exact++;if(secret.includes(guess[i]))present++}
+ return {exact,partial:present-exact};
+}
+const same=(a,b)=>a.exact===b.exact&&a.partial===b.partial;
+function filterPool(pool,guess,feedback){return pool.filter(s=>same(score(s,guess),feedback))}
+function aiChoice(pool,strong=false){
+ if(!pool.length)throw Error("No feasible AI code");
+ if(!strong||pool.length<=2)return randomItem(pool);
+ const count=Math.min(32,pool.length), probes=[];
+ for(let i=0;i<count;i++)probes.push(pool[Math.floor(i*pool.length/count)]);
+ let best=probes[0],cost=Infinity;
+ for(const g of probes){
+  const bins=new Uint16Array(25);
+  for(const s of pool){const f=score(s,g);bins[f.exact*5+f.partial]++}
+  const v=bins.reduce((n,x)=>n+x*x,0);
+  if(v<cost){best=g;cost=v}
+ }
+ return best;
+}
+function makeGame(mode,strong=false){
+ return {mode,strong,secrets:[null,mode==="solo"||mode==="ai"?randomItem(ALL):null],history:[[],[]],memo:[Array(10).fill(0),Array(10).fill(0)],aiPool:ALL.slice(),humanPool:ALL.slice(),showCount:false,round:1,phase:"menu",who:0,entry:"",tab:0,error:"",start:0,end:0,winner:null,passTo:null,hiddenCode:false};
+}
+function setSecret(game,who,secret){
+ if(!valid(secret))return false;
+ game.secrets[who]=secret;return true;
+}
+function takeGuess(game,who,guess){
+ if(!valid(guess))return {error:"異なる4つの数字を入力してください。"};
+ if(game.history[who].some(x=>x.guess===guess))return {error:"この暗号はすでに試しています。"};
+ if(game.history[who].length>=LIMIT)return {error:"挑戦回数の上限です。"};
+ const secret=game.secrets[1-who];
+ if(!valid(secret))return {error:"対戦相手の暗号が設定されていません。"};
+ const record={guess,...score(secret,guess)};
+ game.history[who].push(record);
+ if(who===0)game.humanPool=filterPool(game.humanPool,guess,record);
+ if(game.mode==="ai"&&who===1)game.aiPool=filterPool(game.aiPool,guess,record);
+ return record;
+}
+function outcome(game){
+ if(game.mode==="solo"){
+  if(game.history[0].at(-1)?.exact===LENGTH)return "p0";
+  return game.history[0].length>=LIMIT?"failed":null;
+ }
+ if(game.history[0].length!==game.history[1].length)return null;
+ const [a,b]=game.history.map(h=>h.at(-1)?.exact===LENGTH);
+ if(a&&b)return "draw";
+ if(a)return "p0";
+ if(b)return "p1";
+ return game.history[0].length>=LIMIT?"draw":null;
+}
+const app=document.getElementById("app");
+let G=null, phase="menu", modal=false, aiTimer=null, generation=0, keepMemoOpen=false;
+const label=(who,mode=G?.mode)=>mode==="duo"?"プレイヤー"+(who+1):who===0?"あなた":"AI";
+const fmt=ms=>{const sec=Math.max(0,Math.floor(ms/1000));return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")};
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function clue(e,p){
+ return '<span class="clue exact"><strong>'+e+'</strong> 位置一致</span><span class="clue partial"><strong>'+p+'</strong> 数字一致</span>';
+}
+function header(){
+ return '<header class="header"><div class="brand"><div class="brand-mark" aria-hidden="true">4#</div><div><div class="brand-name">CODE BREAK</div><div class="brand-jp">暗号ブレイク</div></div></div>'+(phase==="menu"?"":'<button class="ghost" data-action="home">ホーム</button>')+'</header>';
+}
+function menuHTML(){
+ return '<main class="menu stage-added"><section class="hero panel"><h1>4桁の暗号を<br>見破れ。</h1><p>重複しない4つの数字。ヒントを組み合わせ、8回以内に相手の暗号を特定しよう。</p><div class="demo-title">暗号が 4279、予想が 4812 の例</div><div class="demo"><span class="demo-digit exact">4</span><span class="demo-digit">8</span><span class="demo-digit">1</span><span class="demo-digit">2</span><div class="demo-result">'+clue(1,1)+'</div></div><p>位置一致：数字も場所も正解。数字一致：数字は正解、場所は違う。どの数字かは教えません。対戦は同じラウンドで双方が解読すると引き分け。</p></section><div class="mode-grid"><button data-action="start" data-mode="ai" class="mode-btn primary-mode"><span class="mode-icon">AI</span><span class="mode-copy"><span class="mode-title">AI対戦</span><span class="mode-desc">先に暗号を見破った方の勝ち</span></span><span class="arrow">›</span></button><button data-action="start" data-mode="solo" class="mode-btn"><span class="mode-icon">01</span><span class="mode-copy"><span class="mode-title">1人で解読</span><span class="mode-desc">自動生成される暗号に挑戦</span></span><span class="arrow">›</span></button><button data-action="start" data-mode="duo" class="mode-btn"><span class="mode-icon">02</span><span class="mode-copy"><span class="mode-title">2人対戦</span><span class="mode-desc">スマホ1台で交互に推理</span></span><span class="arrow">›</span></button></div></main>';
+}
+function entryHTML(setup){
+ const entry=G.entry;
+ return '<div class="entry" aria-label="'+(setup?"設定する暗号":"入力中の予想")+'">'+Array.from({length:LENGTH},(_,i)=>'<div class="digit-box '+(i<entry.length?"filled":i===entry.length?"empty next":"empty")+'">'+(i<entry.length?(setup&&G.hiddenCode?"•":entry[i]):"")+'</div>').join("")+'</div><div class="keypad" aria-label="数字入力">'+[1,2,3,4,5,6,7,8,9].map(n=>digitButton(n)).join("")+'<button class="key action" data-action="clear" '+(!entry?"disabled":"")+'>全消去</button>'+digitButton(0)+'<button class="key action" aria-label="1桁消す" data-action="delete" '+(!entry?"disabled":"")+'>⌫　消す</button></div>';
+}
+function digitButton(n){return '<button class="key" data-action="digit" data-digit="'+n+'" '+(G.entry.length>=LENGTH||G.entry.includes(String(n))?"disabled":"")+'>'+n+'</button>'}
+function setupHTML(){
+ const ai=G.mode==="ai";
+ return '<main class="setup panel stage-added"><div class="setup-head"><h2>'+label(G.who)+'の秘密の暗号</h2><p class="muted">違う数字を4つ選んでください。0から始まってもOK。'+(!ai?"相手には見せないでください。":"")+'</p></div>'+(ai?'<div class="caption">AIの強さ</div><div class="diff-switch"><button data-action="difficulty" data-value="normal" class="'+(!G.strong?"selected":"")+'">ふつう</button><button data-action="difficulty" data-value="strong" class="'+(G.strong?"selected":"")+'">強い</button></div>':"")+'<div class="code-head"><span class="code-title">暗号を設定</span><button class="ghost" data-action="mask">'+(G.hiddenCode?"表示する":"隠す")+'</button></div>'+entryHTML(true)+'<div class="actions two"><button class="outline-btn" data-action="random">ランダム</button><button class="main-btn" data-action="submit" '+(!valid(G.entry)?"disabled":"")+'>確定する</button></div><p class="hint">確定すると暗号は非表示になります。</p><p class="error" role="status">'+escape(G.error)+'</p></main>';
+}
+function passHTML(){
+ const to=G.passTo;
+ return '<main class="pass-page panel stage-added"><div class="pass-mark" aria-hidden="true">'+(to.who+1)+'</div><h2>'+label(to.who)+'に渡してください</h2><p>'+ (to.phase==="setup"?"誰にも見られない状態で、自分の秘密の暗号を決めます。":"秘密の暗号は表示されません。暗号を推理する番です。")+'</p><button class="main-btn" data-action="ready">'+label(to.who)+'です・進む</button></main>';
+}
+function roundsHTML(){return Array.from({length:LIMIT},(_,i)=>'<i class="'+(i<G.round-1?"used":i===G.round-1?"active":"")+'"></i>').join("")}
+function scoreBoard(){
+ const duel=G.mode!=="solo";
+ const player=(w)=>{const h=G.history[w],best=h.reduce((m,x)=>Math.max(m,x.exact*5+x.partial),0);
+ return '<div class="score-player '+(phase==="guess"&&G.who===w||phase==="ai"&&w===1?"on":"")+'"><div class="name">'+label(w)+(phase==="guess"&&G.who===w||phase==="ai"&&w===1?'<span class="turn-pip"></span>':"")+'</div><div class="info">'+h.length+' / '+LIMIT+' 回　最高 '+Math.floor(best/5)+'位置・'+(best%5)+'数字</div></div>'}
+ return '<section class="scoreboard panel"><div class="round-bar"><div><div class="round-name">'+(duel?(phase==="ai"?"AIが推理中":label(G.who)+"のターン"):"残り "+(LIMIT-G.history[0].length)+" 回")+'</div><div class="round-num">'+String(G.round).padStart(2,"0")+' <small>/ '+String(LIMIT).padStart(2,"0")+'</small></div></div><span class="caption" id="gameTime">'+fmt(Date.now()-G.start)+'</span></div><div class="round-progress">'+roundsHTML()+'</div>'+(duel?'<div class="duel-score">'+player(0)+player(1)+'</div>':"")+(G.mode==="ai"&&G.history[1].length?'<div class="latest-summary" style="margin:0"><span class="caption">AIの直前の予想</span><span class="latest-code">'+G.history[1].at(-1).guess+'</span><div class="rule-legend">'+clue(G.history[1].at(-1).exact,G.history[1].at(-1).partial)+'</div></div>':"")+'</section>';
+}
+function historyHTML(w){
+ const h=G.history[w];
+ if(!h.length)return '<div class="empty-history">まだ予想はありません</div>';
+ return '<div class="hist">'+h.map((r,i)=>({r,i})).reverse().map(({r,i},j)=>'<div class="hist-row '+(j===0?"latest":"")+'"><span class="hist-no">'+String(i+1).padStart(2,"0")+'</span><span class="hist-code">'+r.guess.split("").map(n=>'<b>'+n+'</b>').join("")+'</span>'+clue(r.exact,r.partial)+'</div>').join("")+'</div>';
+}
+function historyPanel(result=false){
+ const duel=G.mode!=="solo",w=duel?G.tab:0;
+ return '<section class="panel"><div class="history-head"><div class="history-title">推理履歴</div><span class="caption">最新順</span></div>'+(duel?'<div class="history-tabs">'+[0,1].map(i=>'<button data-action="tab" data-who="'+i+'" class="'+(w===i?"selected":"")+'">'+label(i)+'</button>').join("")+'</div>':"")+historyHTML(w)+'</section>';
+}
+function memoHTML(){
+ const memo=G.memo[G.who];
+ return '<details class="memo" '+(keepMemoOpen?"open":"")+'><summary>数字のメモ</summary><p class="memo-no">タップで未確定 → 候補 → 除外</p><div class="memo-grid">'+memo.map((m,n)=>'<button data-action="memo" data-digit="'+n+'" class="memo-num '+(["","yes","no"][m])+'" aria-label="'+n+'：'+["未確定","候補","除外"][m]+'">'+n+(m===1?" ✓":m===2?" ×":"")+'</button>').join("")+'</div></details>';
+}
+function guessHTML(){
+ const latest=G.history[G.who].at(-1);
+ const repeat=G.history[G.who].some(x=>x.guess===G.entry);
+ const isAI=phase==="ai";
+ const codeArea=isAI?'<div class="ai-wait"><div class="ai-loader" aria-hidden="true"><i></i><i></i><i></i></div><h3>AIが暗号を絞り込んでいます</h3><p class="muted">同じヒントだけを使って推理しています。</p></div>':'<div class="code-head"><span class="code-title">暗号を入力</span>'+(G.mode==="solo"?'<button class="ghost" data-action="count">'+(G.showCount?'残り候補 '+G.humanPool.length+'通り':'候補数を見る')+'</button>':"")+'</div>'+entryHTML(false)+'<div class="actions"><button class="main-btn" data-action="submit" '+(!valid(G.entry)||repeat?"disabled":"")+'>'+(repeat?"すでに試した暗号":"予想する")+'</button></div><p class="error" role="status">'+escape(G.error)+'</p>';
+ return '<main class="game"><div class="game-left">'+scoreBoard()+'<section class="panel code-panel">'+(!isAI&&latest?'<div class="latest-summary"><span class="latest-code">'+latest.guess+'</span><div class="rule-legend">'+clue(latest.exact,latest.partial)+'</div></div>':"")+codeArea+'</section>'+(!isAI?memoHTML():"")+'</div><div class="game-right">'+historyPanel()+'<div class="rule-legend">'+clue("✓","✓")+'</div><div class="rule-copy" style="margin-top:-5px">位置一致＝数字と場所が正解、数字一致＝数字は正解・場所が違う</div></div></main>';
+}
+function resultHTML(){
+ const w=G.winner,duel=G.mode!=="solo";
+ let title=w==="draw"?"DRAW":w==="failed"?"解読失敗":w==="p0"?(duel?label(0)+"の勝利":"暗号解読成功"):label(1)+"の勝利";
+ let desc=w==="draw"?(G.history[0].at(-1)?.exact===LENGTH?"同じラウンドで双方が解読！":"8ラウンドで決着がつきませんでした。"):w==="failed"?"8回の挑戦で暗号を解読できませんでした。":(G.history[w==="p1"?1:0].length+"回目の予想で暗号を解読しました。");
+ const fail=w==="failed"||G.mode==="ai"&&w==="p1";
+ const code=(name,s)=>'<div class="result-code"><span>'+name+'</span><b>'+s+'</b></div>';
+ return '<main class="end-page stage-added"><section class="result-hero panel '+(fail?"fail":"")+'"><h1>'+title+'</h1><p>'+desc+'</p><div class="result-codes">'+(duel?code(label(0)+"の暗号",G.secrets[0])+code(label(1)+"の暗号",G.secrets[1]):code("正解の暗号",G.secrets[1]))+'</div><div class="result-time">経過時間　'+fmt(G.end-G.start)+'</div></section><div class="result-actions"><button class="main-btn" data-action="again">もう一戦</button><button class="outline-btn" data-action="menu">モード選択</button></div>'+historyPanel(true)+'</main>';
+}
+function modalHTML(){return '<div class="modal-bg" id="modal-bg"><section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title"><h2 id="modal-title">ゲームを終了しますか？</h2><p>ここまでの対戦データは失われます。</p><div class="actions two"><button class="outline-btn" data-action="cancel">続ける</button><button class="main-btn danger" data-action="exit">終了する</button></div></section></div>'}
+function render(){
+ const old=app.querySelector(".memo");if(old)keepMemoOpen=old.open;
+ const view=phase==="menu"?menuHTML():phase==="pass"?passHTML():phase==="setup"?setupHTML():phase==="result"?resultHTML():guessHTML();
+ app.innerHTML=header()+view+(modal?modalHTML():"");
+}
+function scrollTop(){window.scrollTo({top:0,behavior:"auto"})}
+function show(next,who=0){phase=next;if(G){G.who=who;G.entry="";G.error="";G.tab=who;G.hiddenCode=false}keepMemoOpen=false;render();scrollTop()}
+function handoff(next,who){G.passTo={phase:next,who};show("pass",who)}
+function start(mode,strong=false){
+ if(!["solo","ai","duo"].includes(mode))return;
+ generation++;clearTimeout(aiTimer);modal=false;keepMemoOpen=false;G=makeGame(mode,strong);
+ if(mode==="solo"){G.start=Date.now();show("guess",0)}
+ else if(mode==="ai")show("setup",0);
+ else handoff("setup",0);
+}
+function finish(w){G.winner=w;G.end=Date.now();show("result",w==="p1"?1:0)}
+function afterRound(){
+ const w=outcome(G);
+ if(w){finish(w);return}
+ G.round++;if(G.mode==="duo")handoff("guess",0);else show("guess",0);
+}
+function submit(){
+ if(modal||!G||!valid(G.entry))return;
+ if(phase==="setup"){
+  if(!setSecret(G,G.who,G.entry))return;
+  if(G.mode==="ai"){G.start=Date.now();show("guess",0)}
+  else if(G.who===0)handoff("setup",1);
+  else {G.start=Date.now();handoff("guess",0)}
+  return;
+ }
+ if(phase!=="guess")return;
+ const who=G.who,record=takeGuess(G,who,G.entry);
+ if(record.error){G.error=record.error;render();return}
+ G.entry="";G.error="";
+ if(G.mode==="solo"){
+  const w=outcome(G);if(w)finish(w);else {G.round++;render()}
+ }else if(G.mode==="duo"){
+  if(who===0)handoff("guess",1);else afterRound();
+ }else{
+  show("ai",0);const id=generation;
+  aiTimer=setTimeout(()=>{
+   if(id!==generation||phase!=="ai"||!G)return;
+   const guess=aiChoice(G.aiPool,G.strong);
+   takeGuess(G,1,guess);
+   afterRound();
+  },650);
+ }
+}
+function appendDigit(d){if(!G||modal||!["setup","guess"].includes(phase)||G.entry.length>=LENGTH||G.entry.includes(d)||!DIGITS.includes(d))return;G.entry+=d;G.error="";render()}
+function leave(){generation++;clearTimeout(aiTimer);G=null;modal=false;phase="menu";render();scrollTop()}
+app.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-action]");if(!b||b.disabled)return;
+ const a=b.dataset.action;
+ if(modal&&!["exit","cancel"].includes(a))return;
+ if(a==="start"){start(b.dataset.mode);return}
+ if(a==="menu"){leave();return}
+ if(a==="home"){if(phase==="result"){leave();return}modal=true;render();return}
+ if(a==="cancel"){modal=false;render();return}
+ if(a==="exit"){leave();return}
+ if(!G)return;
+ if(a==="ready"){const to=G.passTo;if(phase==="pass"&&to){G.passTo=null;show(to.phase,to.who)}}
+ else if(a==="digit")appendDigit(b.dataset.digit);
+ else if(a==="clear"){G.entry="";G.error="";render()}
+ else if(a==="delete"){G.entry=G.entry.slice(0,-1);G.error="";render()}
+ else if(a==="random"){if(phase==="setup"){G.entry=randomItem(ALL);render()}}
+ else if(a==="mask"){G.hiddenCode=!G.hiddenCode;render()}
+ else if(a==="difficulty"){G.strong=b.dataset.value==="strong";render()}
+ else if(a==="submit")submit();
+ else if(a==="tab"){G.tab=Number(b.dataset.who);render()}
+ else if(a==="count"){G.showCount=!G.showCount;render()}
+ else if(a==="memo"){const n=Number(b.dataset.digit);G.memo[G.who][n]=(G.memo[G.who][n]+1)%3;keepMemoOpen=true;render()}
+ else if(a==="again")start(G.mode,G.strong);
+});
+document.addEventListener("keydown",e=>{
+ if(modal){if(e.key==="Escape"){modal=false;render()}return}
+ if(!["setup","guess"].includes(phase)||!G||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(/^[0-9]$/.test(e.key)){e.preventDefault();appendDigit(e.key)}
+ else if(e.key==="Backspace"){e.preventDefault();G.entry=G.entry.slice(0,-1);G.error="";render()}
+ else if(e.key==="Enter"&&e.target?.tagName!=="BUTTON"){e.preventDefault();submit()}
+});
+setInterval(()=>{const el=document.getElementById("gameTime");if(el&&G&&G.start)el.textContent=fmt(Date.now()-G.start)},500);
+window.addEventListener("beforeunload",e=>{if(!["menu","result"].includes(phase)){e.preventDefault();e.returnValue=""}});
+render();
 })();
 </script>
 </body>
