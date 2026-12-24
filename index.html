@@ -53,6 +53,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 .qr-wrap{padding:12px;background:#fff;border-radius:15px;width:min(100%,300px);justify-self:center;display:grid;place-items:center;box-shadow:0 4px 18px #0003}.qr-wrap canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.qr-wrap #qrError{color:#314839;font-size:12px}
 .room-meta{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.room-meta span{padding:5px 8px;background:#172b20;border:1px solid #49624e;color:#d7e4d1;font-size:12px;font-weight:800;border-radius:7px}.lobby-note{padding:12px;background:#243b2c;border:1px solid #57745d;border-radius:10px;font-size:13px;color:#d9e6d8}.lobby-note strong{color:var(--mint)}.lobby .two-actions button{font-size:12px}.copy-status{font-size:12px;color:var(--mint)}.copy-status:empty{display:none}.invite-link{background:#14271d;border:1px solid #3d5b46;border-radius:10px;padding:0 11px}.invite-link summary{font-size:12px;color:#c5d5c4;cursor:pointer;padding:10px 0}.invite-link input{display:block;width:100%;margin:0 0 10px;border:1px solid #496651;background:#0e1e15;border-radius:7px;padding:8px;font:12px ui-monospace,monospace;color:#e3ecd9;min-width:0}
 .joined-seats{display:grid;gap:12px}.seat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.seat{display:flex;align-items:center;gap:8px;justify-content:center;background:#2b4431;border:1px solid #5e7f64;border-radius:10px;min-height:60px;padding:10px 6px}.seat b{font:900 20px ui-monospace,monospace;color:var(--mint)}.seat span{font-size:12px;font-weight:850}.seat:active{background:#54785a}
+.review-clock{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);background:#14261d;border-radius:11px;margin-bottom:14px}.review-clock .timer{font-size:26px}.pass .review-clock{margin-bottom:0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -314,7 +315,7 @@ function joinHintHTML(){
 }
 function errorRoomHTML(){return '<main class="narrow"><section class="pass panel"><h2>招待リンクを開けません</h2><p class="muted">リンクの形式が正しくないか、バージョンが異なります。代表者のQRコードをもう一度読み取ってください。</p><button class="main-btn" data-act="menu">ホームに戻る</button></section></main>'}
 function buildState(puzzle,hands,players,minutes,mode,room=null){
- return {puzzle,hands,players,minutes,who:0,mode,room,hostReady:false,partHidden:false,marked:new Set(),guesses:[],entry:"",feedback:"",deadline:0,paused:null,previousPhase:"board",remainingAtEnd:0,result:null}
+ return {puzzle,hands,players,minutes,who:0,mode,room,hostReady:false,partHidden:false,marked:new Set(),guesses:[],entry:"",feedback:"",deadline:0,paused:null,previousPhase:"board",remainingAtEnd:0,result:null,reviewReturn:"board",reviewWho:0}
 }
 function joinFromHash(hash){
  const room=parseRoom(hash);
@@ -359,16 +360,29 @@ function privateHTML(){
  return '<main class="narrow fade"><section class="panel"><div class="private-head"><h2>'+label(G.who)+'の手掛かり</h2><span class="caption">'+hand.length+'枚</span></div><p class="muted" style="margin:6px 0 14px">正しいかどうかは不明です。後で全員に伝えてください。</p><div class="private-cards">'+hand.map(c=>'<article class="private-card"><span class="clue-num">'+pad(c.no)+'</span><p>'+c.text+'</p></article>').join("")+'</div><p class="rules-note" style="margin-top:12px">全体で偽情報はちょうど2枚。誰かが故意に嘘をつく役職はありません。</p></section><button class="main-btn" data-act="'+(phase==="host-private"?"host-confirm":"next")+'">確認完了・画面を隠す</button></main>'
 }
 function readyHTML(){
- return '<main class="narrow fade"><section class="start-ready panel"><div class="person-mark" aria-hidden="true">✓</div><h2>全員のヒント確認完了</h2><p class="muted">ここから全員で協力して推理する時間です。必要に応じて手掛かり一覧を見返せます。</p><p class="rules-note">偽情報はちょうど2枚。正しい10枚をすべて満たす4桁の暗号を探してください。0から始まってもOK、数字は重複しません。</p><button class="main-btn" data-act="discuss">'+G.minutes+'分の議論を開始</button></section></main>'
+ return '<main class="narrow fade"><section class="start-ready panel"><div class="person-mark" aria-hidden="true">✓</div><h2>全員のヒント確認完了</h2><p class="muted">全員で口頭でヒントを共有してください。忘れた場合は、自分のヒントだけ見直せます。全員分の一覧はゲーム終了後に公開します。</p><p class="rules-note">偽情報はちょうど2枚。正しい10枚をすべて満たす4桁の暗号を探してください。0から始まってもOK、数字は重複しません。</p><button class="main-btn" data-act="discuss">'+G.minutes+'分の議論を開始</button></section></main>'
 }
 function leftTime(){return G?Math.max(0,G.paused!==null?G.paused:G.deadline-Date.now()):0}
 function timerHTML(){
  const left=leftTime(),urgent=left<=60000,pct=Math.max(0,Math.min(100,left/(G.minutes*60000)*100));
- return '<section class="control-panel panel"><div class="timer-line"><div class="timer-wrap"><div class="timer-label">残り時間</div><div id="timer" class="timer '+(urgent?"urgent":"")+'">'+fmt(left)+'</div></div><div class="status-pair"><div><b>02</b><span>偽情報</span></div><div><b>'+String(LIMIT-G.guesses.length).padStart(2,"0")+'</b><span>残り挑戦</span></div></div></div><div class="timebar"><i id="timefill" class="'+(urgent?"urgent":"")+'" style="width:'+pct+'%"></i></div><div class="control-buttons"><button class="'+(phase==="guess"?"alt-btn":"main-btn")+'" data-act="'+(phase==="guess"?"board":"guess")+'">'+(phase==="guess"?"手掛かり一覧へ":"暗号を入力する")+'</button><button class="ghost" data-act="pause">一時停止</button></div></section>'
+ return '<section class="control-panel panel"><div class="timer-line"><div class="timer-wrap"><div class="timer-label">残り時間</div><div id="timer" class="timer '+(urgent?"urgent":"")+'">'+fmt(left)+'</div></div><div class="status-pair"><div><b>02</b><span>偽情報</span></div><div><b>'+String(LIMIT-G.guesses.length).padStart(2,"0")+'</b><span>残り挑戦</span></div></div></div><div class="timebar"><i id="timefill" class="'+(urgent?"urgent":"")+'" style="width:'+pct+'%"></i></div><div class="control-buttons"><button class="'+(phase==="guess"?"alt-btn":"main-btn")+'" data-act="'+(phase==="guess"?"board":"guess")+'">'+(phase==="guess"?"議論へ戻る":"暗号を入力する")+'</button><button class="ghost" data-act="pause">一時停止</button></div></section>'
 }
 function clueHTML(c){const s=G.marked.has(c.no);return '<button class="clue-btn '+(s?"suspect":"")+'" data-act="mark" data-no="'+c.no+'" aria-pressed="'+s+'"><span class="clue-num">'+pad(c.no)+'</span><span class="clue-text">'+c.text+'</span><span class="suspect-icon" aria-hidden="true">'+(s?"!":"?")+'</span></button>'}
 function boardHTML(){
- return '<section class="board-col evidence-panel panel"><div class="evidence-header"><h2>手掛かり一覧</h2><span class="mark-count">疑い '+G.marked.size+' / 12枚</span></div><p class="evidence-tips">全員で情報を整理しましょう。怪しいと思う手掛かりはタップして印を付けられます。印はメモであり、正誤判定ではありません。</p><div class="board-grid">'+G.hands.map((a,i)=>'<div class="clue-group"><h3 class="clue-group-title">'+label(i)+' · '+a.length+'枚</h3>'+a.map(clueHTML).join("")+'</div>').join("")+'</div><p class="board-footer">嘘はちょうど2枚。位置は左から数えます。</p></section>'
+ const multi=G.mode==="multi";
+ const marked=[...G.marked].sort((a,b)=>a-b);
+ return '<section class="board-col evidence-panel panel"><div class="evidence-header"><h2>口頭でヒントを共有</h2></div><p class="muted">全員が持っている情報を話し合ってください。全ヒントを一覧で確認できるのはゲーム終了後だけです。</p><div class="rules-note">偽情報はちょうど2枚。4桁の数字は重複しません。位置は左から数えます。</div><h3>自分のヒントを見直す</h3><p class="evidence-tips">'+(multi?"代表者は自分のヒントを確認できます。他のプレイヤーは各自の端末で見直してください。":"必要な人にスマホを渡して、その人のヒントだけ確認してください。")+'</p>'+(multi?'<button class="alt-btn" data-act="review-seat" data-who="0">代表者（プレイヤー1）のヒント</button>':'<div class="seat-grid">'+G.hands.map((h,i)=>'<button class="seat" data-act="review-seat" data-who="'+i+'"><b>'+pad(i+1)+'</b><span>'+label(i)+'</span></button>').join("")+'</div>')+(!multi&&marked.length?'<p class="caption">疑いメモ（番号のみ）：'+marked.map(pad).join("、")+'</p>':"")+'</section>'
+}
+function reviewTimeHTML(){
+ const left=leftTime();
+ return '<div class="review-clock"><span class="caption">残り時間</span><b id="timer" class="timer '+(left<=60000?"urgent":"")+'">'+fmt(left)+'</b></div>'
+}
+function reviewPassHTML(){
+ return '<main class="narrow fade"><section class="pass panel">'+reviewTimeHTML()+'<div class="person-mark" aria-hidden="true">'+(G.reviewWho+1)+'</div><h2>'+label(G.reviewWho)+'に渡してください</h2><p class="muted">本人だけがヒントを確認してください。見直し中も残り時間は進みます。</p><button class="main-btn" data-act="review-open">ヒントを表示する</button><button class="alt-btn" data-act="review-close">戻る</button></section></main>'
+}
+function reviewHintHTML(){
+ const cards=G.hands[G.reviewWho];
+ return '<main class="narrow fade"><section class="panel">'+reviewTimeHTML()+'<div class="private-head"><h2>'+label(G.reviewWho)+'の手掛かり</h2><span class="caption">'+cards.length+'枚</span></div><p class="muted" style="margin:6px 0 14px">怪しいヒントはタップして印を付けられます。正誤はまだ表示されません。</p><div class="private-cards">'+cards.map(clueHTML).join("")+'</div></section><button class="main-btn" data-act="review-close">確認完了・画面を隠して戻る</button></main>'
 }
 function digitKey(n){return '<button class="key" data-act="digit" data-d="'+n+'" '+(G.entry.length===4||G.entry.includes(String(n))?"disabled":"")+'>'+n+'</button>'}
 function guessHTML(){
@@ -385,14 +399,14 @@ function truthCard(c,truth){
 function resultHTML(){
  const won=G.result==="opened",cards=G.hands.flat().sort((a,b)=>a.no-b.no),fakes=cards.filter(c=>!c.check(G.puzzle.code)),truth=cards.filter(c=>c.check(G.puzzle.code)),markedCorrect=fakes.filter(c=>G.marked.has(c.no)).length;
  const message=won?"全員で真実を見抜き、金庫を開けました！":G.result==="time"?"制限時間内に金庫を解錠できませんでした。":"3回の挑戦を使い切りました。";
- return '<main class="narrow fade"><section class="result-head panel '+(won?"":"fail")+'"><h1>'+(won?"金庫解錠成功！":"ミッション失敗")+'</h1><p class="muted">'+message+'</p><div class="caption" style="margin-top:13px">正解の暗号</div><div class="answer">'+G.puzzle.code.a.map(x=>'<b>'+x+'</b>').join("")+'</div><p class="muted">経過時間 '+stamp(G.minutes*60000-G.remainingAtEnd)+'　／　挑戦 '+G.guesses.length+' / '+LIMIT+'回</p></section><section class="truth-panel panel"><h2>偽情報の正体（2枚）</h2><p class="muted">疑いマークで見抜いた偽情報：'+markedCorrect+' / 2枚</p>'+fakes.map(c=>truthCard(c,false)).join("")+'<details><summary>正しかった10枚のヒントを見る</summary><div class="truth-list">'+truth.map(c=>truthCard(c,true)).join("")+'</div></details></section><button class="main-btn" data-act="start">同じ設定でもう一度遊ぶ</button><button class="alt-btn" data-act="menu">設定に戻る</button></main>'
+ return '<main class="narrow fade"><section class="result-head panel '+(won?"":"fail")+'"><h1>'+(won?"金庫解錠成功！":"ミッション失敗")+'</h1><p class="muted">'+message+'</p><div class="caption" style="margin-top:13px">正解の暗号</div><div class="answer">'+G.puzzle.code.a.map(x=>'<b>'+x+'</b>').join("")+'</div><p class="muted">経過時間 '+stamp(G.minutes*60000-G.remainingAtEnd)+'　／　挑戦 '+G.guesses.length+' / '+LIMIT+'回</p></section><section class="truth-panel panel"><h2>偽情報の正体（2枚）</h2>'+(G.mode==="single"?'<p class="muted">疑いマークで見抜いた偽情報：'+markedCorrect+' / 2枚</p>':"")+fakes.map(c=>truthCard(c,false)).join("")+'<details><summary>正しかった10枚のヒントを見る</summary><div class="truth-list">'+truth.map(c=>truthCard(c,true)).join("")+'</div></details></section><button class="main-btn" data-act="start">同じ設定でもう一度遊ぶ</button><button class="alt-btn" data-act="menu">設定に戻る</button></main>'
 }
 function modalHTML(){
  if(!modal)return "";
  return '<div class="modal-bg"><section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title">'+(modal==="exit"?'<h2 id="dialog-title">ゲームを終了しますか？</h2><p>今回の手掛かりと進行状況が消えます。</p><div class="two-actions"><button class="alt-btn" data-act="cancel">続ける</button><button class="main-btn danger" data-act="exit">終了する</button></div>':'<h2 id="dialog-title">この暗号で挑戦しますか？</h2><div class="modal-code">'+G.entry+'</div><p>挑戦回数を1回消費します。残り '+(LIMIT-G.guesses.length)+'回。</p><div class="two-actions"><button class="alt-btn" data-act="cancel">戻る</button><button class="main-btn" data-act="confirm">解錠する</button></div>')+'</section></div>'
 }
 function render(){
- const view=phase==="menu"?menuHTML():phase==="loading"?loadingHTML():phase==="lobby"?inviteHTML():phase==="join"?joinHTML():phase==="join-hint"?joinHintHTML():phase==="join-error"?errorRoomHTML():phase==="pass"?passHTML():phase==="private"||phase==="host-private"?privateHTML():phase==="ready"?readyHTML():phase==="paused"?pauseHTML():phase==="result"?resultHTML():activeHTML();
+ const view=phase==="menu"?menuHTML():phase==="loading"?loadingHTML():phase==="lobby"?inviteHTML():phase==="join"?joinHTML():phase==="join-hint"?joinHintHTML():phase==="join-error"?errorRoomHTML():phase==="pass"?passHTML():phase==="private"||phase==="host-private"?privateHTML():phase==="ready"?readyHTML():phase==="review-pass"?reviewPassHTML():phase==="review-hint"?reviewHintHTML():phase==="paused"?pauseHTML():phase==="result"?resultHTML():activeHTML();
  app.innerHTML=header()+view+modalHTML();
  if(phase==="lobby")try{drawRoomQR(document.getElementById("roomQR"),roomURL(G.room))}catch(e){const canvas=document.getElementById("roomQR"),err=document.getElementById("qrError");if(canvas)canvas.hidden=true;if(err)err.hidden=false}
 }
@@ -420,7 +434,7 @@ function finish(result){
  G.remainingAtEnd=leftTime();G.result=result;G.entry="";modal=null;show("result")
 }
 function checkClock(){
- if(!G||!["board","guess"].includes(phase))return false;
+ if(!G||!["board","guess","review-pass","review-hint"].includes(phase))return false;
  const left=leftTime();
  if(left<=0){finish("time");return false}
  const el=document.getElementById("timer"),bar=document.getElementById("timefill");
@@ -479,12 +493,20 @@ app.addEventListener("click",e=>{
  else if(a==="reveal"&&phase==="pass")show("private");
  else if(a==="next"&&phase==="private"){if(G.who+1===G.players)show("ready");else{G.who++;show("pass")}}
  else if(a==="discuss"&&phase==="ready"){G.deadline=Date.now()+G.minutes*60000;show("board")}
- else if(a==="mark"&&["board","guess"].includes(phase)){
+ else if(a==="review-seat"&&["board","guess"].includes(phase)){
   if(!checkClock())return;
-  const no=Number(b.dataset.no);if(G.marked.has(no))G.marked.delete(no);else G.marked.add(no);
-  // スクロール位置を維持し、判定ではないマークだけを変更する。
+  const who=Number(b.dataset.who);
+  if(!Number.isInteger(who)||who<0||who>=G.players||(G.mode==="multi"&&who!==0))return;
+  G.reviewWho=who;G.reviewReturn=phase;show("review-pass");
+ }
+ else if(a==="review-open"&&phase==="review-pass"&&checkClock())show("review-hint");
+ else if(a==="review-close"&&["review-pass","review-hint"].includes(phase)&&checkClock())show(G.reviewReturn);
+ else if(a==="mark"&&phase==="review-hint"){
+  if(!checkClock())return;
+  const no=Number(b.dataset.no);
+  if(!G.hands[G.reviewWho].some(c=>c.no===no))return;
+  if(G.marked.has(no))G.marked.delete(no);else G.marked.add(no);
   const marked=G.marked.has(no);b.classList.toggle("suspect",marked);b.setAttribute("aria-pressed",String(marked));b.querySelector(".suspect-icon").textContent=marked?"!":"?";
-  const x=app.querySelector(".mark-count");if(x)x.textContent="疑い "+G.marked.size+" / 12枚";
  }
  else if(a==="guess"&&phase==="board"&&checkClock())show("guess");
  else if(a==="board"&&phase==="guess"&&checkClock())show("board");
