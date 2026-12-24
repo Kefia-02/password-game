@@ -1,180 +1,132 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111b19">
-<title>偽情報金庫 | FALSE VAULT</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1924">
+<title>通信金庫 | LINK VAULT</title>
 <style>
-:root{color-scheme:dark;--bg:#101917;--panel:#1b2a26;--raised:#243730;--line:#3a5147;--text:#f5f6ed;--muted:#a9b8ac;--mint:#b7f3a1;--amber:#f5cd7d;--bad:#ff9e91;--radius:18px}
-*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;color:var(--text);background:radial-gradient(ellipse at 50% -180px,#35533e 0,transparent 440px),var(--bg);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.55;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0}button:disabled{cursor:default;opacity:.45}button:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
-h1,h2,h3,p{margin:0}h2{font-size:22px;font-weight:900;letter-spacing:-.035em}h3{font-size:16px;font-weight:850}.muted{font-size:13px;line-height:1.65;color:var(--muted)}.caption{font-size:11px;font-weight:750;color:var(--muted)}
-.shell{width:min(100%,1000px);margin:auto;padding:20px 16px max(28px,env(safe-area-inset-bottom))}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand-icon{width:40px;height:40px;border-radius:11px;background:var(--mint);color:#1f3c26;font:950 19px/1 ui-monospace,monospace;display:grid;place-items:center;flex-shrink:0}.brand-name{font:900 20px/1.1 ui-monospace,monospace;letter-spacing:.015em}.brand-jp{margin-top:3px;color:var(--muted);font-weight:750;font-size:11px}
-.ghost{background:#182721;border:1px solid var(--line);color:#ced9ce;min-height:40px;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:850;white-space:nowrap}.ghost:active{background:var(--raised)}
-.panel{padding:17px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line);min-width:0;box-shadow:0 5px 18px #0002}
-.narrow{max-width:580px;margin:0 auto;display:grid;gap:13px}.wide{display:grid;gap:13px;min-width:0}.hero{background:linear-gradient(135deg,#2a4233,#1d2c28 80%);border-color:#50735b;padding:23px 19px}.hero h1{font-size:clamp(29px,8.3vw,44px);font-weight:950;letter-spacing:-.055em;line-height:1.2;margin-bottom:9px}.hero h1 span{color:var(--mint)}
-.hero .muted{font-size:13px;max-width:540px}
-.vault-face{display:flex;gap:7px;margin-top:17px;align-items:center}
-.vault-digit{flex:1;border:1px solid #52735e;background:#101f19;text-align:center;border-radius:10px;min-height:55px;display:grid;place-items:center;font:850 28px/1 ui-monospace,monospace;color:#c0e0bf;min-width:0}.vault-face .safe-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);margin-left:3px;box-shadow:0 0 14px #e6c57466}
-.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0 0}.numbers>div{background:#172820;border:1px solid #35513e;border-radius:12px;padding:10px 6px;text-align:center}.numbers b{display:block;color:var(--mint);font:900 27px/1 ui-monospace,monospace}.numbers span{display:block;color:#b9c8bd;font-size:11px;font-weight:750;margin-top:5px}
-.settings h2{margin-bottom:12px;font-size:18px}.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.setting:last-child{margin-bottom:0}
-.setting label,.setting-label{font-size:15px;font-weight:850}.stepper{display:flex;align-items:center;gap:11px}.stepper button{height:43px;width:43px;border-radius:10px;background:#30473a;border:1px solid #476551;font-size:24px;font-weight:850;color:var(--mint)}.stepper strong{font:900 23px/1 ui-monospace,monospace;min-width:21px;text-align:center}
-.segmented{display:flex;gap:4px;border:1px solid var(--line);padding:4px;background:#14231d;border-radius:11px}.segmented button{border-radius:7px;min-height:38px;background:transparent;font-size:13px;color:var(--muted);font-weight:850;padding:8px 11px}.segmented button.selected{background:var(--mint);color:#253b27}
-.distribution{padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
-.main-btn,.alt-btn{width:100%;min-height:48px;padding:11px 14px;border-radius:11px;font-size:15px;font-weight:900}.main-btn{background:var(--mint);color:#17351f;box-shadow:0 4px 17px #131f1655}.main-btn:active:not(:disabled){background:#d7ffc7}.alt-btn{background:#1b2d25;border:1px solid #476452;color:#e4eee1}.alt-btn:active{background:#32473b}.main-btn:disabled{background:#405344;color:#afc5ae;opacity:.65}
-.how{display:grid;gap:9px}.how-row{display:flex;align-items:flex-start;gap:9px;color:#d2ded1;font-size:13px}.how-row b{display:grid;place-items:center;border-radius:6px;background:#314b39;color:var(--mint);font:850 12px ui-monospace,monospace;width:24px;height:24px;flex-shrink:0}
-.pass{margin-top:20px;text-align:center;display:grid;gap:14px;padding:27px 18px}.person-mark{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;margin:auto;background:#314b39;border:1px solid #6e9274;color:var(--mint);font:900 31px/1 ui-monospace,monospace}.pass h2{font-size:clamp(23px,7vw,31px)}.pass-progress{display:grid;grid-template-columns:repeat(var(--people),1fr);gap:4px;height:6px}.pass-progress i{background:#405448;border-radius:2px}.pass-progress .done{background:var(--mint)}.pass-progress .now{background:var(--amber)}
-.private-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.private-head h2{font-size:21px}.private-cards{display:grid;gap:8px}.private-card{display:flex;gap:10px;align-items:flex-start;min-height:80px;border:1px solid #58745f;background:#21392b;border-radius:13px;padding:15px 12px}.clue-num{flex-shrink:0;min-width:31px;height:31px;border:1px solid #54735d;border-radius:8px;background:#182c1f;color:var(--mint);display:grid;place-items:center;font:850 13px/1 ui-monospace,monospace}.private-card p{font-size:17px;font-weight:850;line-height:1.55}.rules-note{font-size:12px;color:var(--muted);padding:11px 12px;border-radius:10px;background:#15251c;border:1px solid #38503e}
-.start-ready{text-align:center;padding:25px 17px;display:grid;gap:13px}.start-ready h2{font-size:25px}.start-ready .rules-note{text-align:left}
-.control-panel{display:grid;gap:10px}.timer-line{display:flex;align-items:center;justify-content:space-between;gap:12px}.timer-label{font-size:12px;font-weight:850;color:#c9d7cc}.timer{font:900 clamp(34px,11vw,49px)/1 ui-monospace,monospace;color:var(--mint);letter-spacing:-.055em;font-variant-numeric:tabular-nums}.timer.urgent{color:var(--bad)}.timer-wrap{text-align:left}.status-pair{display:flex;gap:8px;text-align:center}.status-pair>div{min-width:70px;background:#14261d;border:1px solid #39513f;border-radius:10px;padding:8px 8px}.status-pair b{display:block;font:900 21px/1 ui-monospace,monospace;color:var(--amber)}.status-pair span{display:block;font-size:10px;color:var(--muted);font-weight:800;margin-top:4px}
-.timebar{height:6px;border-radius:4px;background:#42564a;overflow:hidden}.timebar i{display:block;height:100%;background:var(--mint);transition:width .4s linear}.timebar i.urgent{background:var(--bad)}
-.control-buttons{display:grid;grid-template-columns:1fr auto;gap:7px}.control-buttons .main-btn{min-height:43px}.control-buttons .ghost{min-width:80px}
-.evidence-panel{display:grid;gap:13px}.evidence-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.evidence-header h2{font-size:19px}.mark-count{font-size:12px;color:var(--amber);font-weight:850;white-space:nowrap}
-.evidence-tips{font-size:12px;color:var(--muted);line-height:1.5}.clue-group{display:grid;gap:6px}.clue-group-title{font-size:12px;color:#b6ccba;font-weight:900;margin-bottom:1px;letter-spacing:.015em}.clue-btn{display:flex;align-items:center;gap:9px;border:1px solid #405a48;background:#263c2d;border-radius:11px;text-align:left;padding:10px 10px;min-height:53px;width:100%}.clue-btn .clue-text{flex:1;min-width:0;font-size:14px;font-weight:750;line-height:1.5;overflow-wrap:anywhere}.clue-btn .suspect-icon{display:grid;place-items:center;min-width:24px;height:24px;border:1px solid #617565;color:#b8cbbb;border-radius:7px;font:850 13px/1 ui-monospace,monospace}.clue-btn.suspect{background:#443a26;border-color:#a17d48}.clue-btn.suspect .clue-num{background:#342b20;color:var(--amber);border-color:#a17d48}.clue-btn.suspect .suspect-icon{color:#2e2318;background:var(--amber);border-color:var(--amber)}.clue-btn:active{filter:brightness(1.12)}
-.board-grid{display:grid;gap:14px}.board-footer{font-size:11px;color:var(--muted);text-align:center}
-.guess-panel{display:grid;gap:11px}.guess-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.guess-head h2{font-size:19px}
-.entry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.digit-box{height:clamp(56px,15vw,76px);display:grid;place-items:center;background:#111f18;color:#e9fae6;border:2px solid #45614b;border-radius:12px;font:900 clamp(27px,8vw,40px)/1 ui-monospace,monospace}.digit-box.next{border-color:var(--mint);box-shadow:0 0 0 3px #b7f3a119}.digit-box.filled{border-color:#78a27b;background:#253b29}.digit-box.empty:before{content:"";height:2px;width:16px;border-radius:1px;background:#68836d}
-.keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.key{background:#2d4734;border:1px solid #53765a;border-radius:11px;height:clamp(42px,12vw,56px);font:850 22px/1 ui-monospace,monospace;box-shadow:0 2px 0 #121f17}.key:active:not(:disabled){background:var(--mint);color:#1b3924;transform:translateY(1px)}.key.action{font:800 12px/1 system-ui,sans-serif;color:var(--muted);background:#23352a;box-shadow:none}
-.guess-msg{font-size:13px;color:var(--bad);font-weight:800;text-align:center}.guess-msg:empty{display:none}.past-guesses{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.past-guesses span{background:#392b27;color:#ffc1b6;border:1px solid #74544a;padding:4px 8px;border-radius:7px;font:800 13px ui-monospace,monospace}
-.pause-screen{text-align:center;padding:28px 18px;display:grid;gap:15px}.pause-screen .timer{font-size:49px;margin:auto}.pause-screen h2{font-size:25px}
-.result-head{text-align:center;padding:23px 16px;background:linear-gradient(145deg,#315338,#1c3027);border-color:#6d8967}.result-head.fail{background:linear-gradient(145deg,#4a302b,#2a3027);border-color:#97665a}.result-head h1{font-size:clamp(28px,8vw,39px);font-weight:950;line-height:1.2;letter-spacing:-.04em;color:var(--mint)}.result-head.fail h1{color:var(--bad)}.result-head p{margin-top:8px}.answer{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}.answer b{border-radius:10px;padding:16px 5px;background:#14261d;border:1px solid #618167;color:#ecffe7;font:900 31px/1 ui-monospace,monospace}
-.truth-panel{display:grid;gap:10px}.truth-card{border:1px solid #775d48;background:#3c3023;padding:12px;border-radius:11px;display:flex;align-items:flex-start;gap:10px}.truth-card.true{border-color:#45634d;background:#243a2c}.truth-card .clue-num{color:var(--amber);border-color:#836342;background:#2b241b}.truth-card.true .clue-num{color:var(--mint);border-color:#5a7d61;background:#193020}.truth-content{flex:1;min-width:0}.truth-content .tag{font-size:11px;color:var(--amber);font-weight:850;margin-bottom:3px}.true .truth-content .tag{color:var(--mint)}.truth-content p{font-size:14px;font-weight:800}.truth-content .actual{font-size:12px;color:#e6cda5;margin-top:5px;line-height:1.55}.true .truth-content .actual{color:var(--muted)}.truth-panel details{border:1px solid var(--line);border-radius:11px;padding:0 11px;background:#18291f}.truth-panel summary{padding:12px 0;font-size:13px;color:var(--muted);font-weight:850;cursor:pointer}.truth-list{display:grid;gap:7px;padding:0 0 10px}
-.modal-bg{position:fixed;inset:0;background:#080e0cbb;z-index:20;display:grid;place-items:center;padding:17px;backdrop-filter:blur(4px)}.modal{width:min(100%,380px);background:var(--panel);border:1px solid #6b806c;border-radius:17px;padding:20px;display:grid;gap:12px;box-shadow:0 16px 65px #0008}.modal h2{font-size:20px}.modal p{font-size:13px;color:var(--muted)}.modal-code{font:900 32px/1 ui-monospace,monospace;letter-spacing:.12em;color:var(--mint)}.two-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.modal .danger{background:var(--bad);color:#48241b}
-.loading{min-height:240px;text-align:center;display:grid;align-content:center;gap:12px}.spinner{width:35px;height:35px;border:3px solid #45604a;border-top-color:var(--mint);border-radius:50%;animation:spin .7s linear infinite;margin:auto}@keyframes spin{to{transform:rotate(360deg)}}
-.fade{animation:enter .18s ease-out}@keyframes enter{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-@media(min-width:720px){.shell{padding:30px 22px 40px}.brand-mark{width:45px;height:45px}.brand-name{font-size:24px}.hero{padding:25px}.panel{padding:20px}.wide{grid-template-columns:minmax(0,.92fr) minmax(0,1.15fr);align-items:start;gap:15px}.wide .board-col{grid-column:2;grid-row:1/3}.wide .control-panel,.wide .guess-panel{grid-column:1}.board-grid{grid-template-columns:1fr}.evidence-panel{gap:15px}.clue-btn .clue-text{font-size:15px}.key{height:55px}}
-@media(max-width:360px){.shell{padding:15px 10px 24px}.panel{padding:13px}.brand-name{font-size:18px}.status-pair>div{min-width:58px;padding:7px}.status-pair b{font-size:19px}.clue-btn{padding:9px 7px;gap:7px}.private-card p{font-size:16px}.segmented button{padding:8px}}
+:root{color-scheme:dark;--bg:#0e1924;--panel:#182b39;--raised:#223b4a;--line:#355665;--text:#edf7fc;--muted:#abc2cc;--cyan:#8cf0d9;--amber:#ffd185;--red:#ff9b91;--radius:17px}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;color:var(--text);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.55;background:radial-gradient(ellipse at 50% -170px,#254d58 0,transparent 460px),var(--bg);-webkit-tap-highlight-color:transparent}button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.42;cursor:default}button:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}h1,h2,h3,p{margin:0}
+.shell{width:min(100%,950px);margin:auto;padding:18px 14px max(26px,env(safe-area-inset-bottom))}
+.header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 17px}.brand{display:flex;align-items:center;gap:10px}.brand-icon{width:41px;height:41px;display:grid;place-items:center;border:1px solid #639d99;border-radius:11px;background:#244b4c;color:var(--cyan);font:900 20px/1 ui-monospace,monospace}.brand-name{font:950 22px/1.1 ui-monospace,monospace;letter-spacing:.025em}.brand-jp{font-size:11px;color:var(--muted);font-weight:750;margin-top:3px}
+.ghost{min-height:40px;border-radius:10px;background:#142630;border:1px solid var(--line);padding:8px 12px;font-size:12px;font-weight:850;color:#c9dae0}.primary,.secondary{min-height:49px;width:100%;border-radius:11px;padding:11px 13px;font-size:15px;font-weight:900}.primary{background:var(--cyan);color:#173831;box-shadow:0 4px 16px #081d1955}.primary:active:not(:disabled){background:#b5ffec}.secondary{background:#203844;border:1px solid #486a77;color:var(--text)}.secondary:active{background:#2d4b58}.danger{background:var(--red);color:#3f1b20}.muted{font-size:13px;line-height:1.6;color:var(--muted)}.caption{font-size:11px;font-weight:800;color:var(--muted)}.panel{border-radius:var(--radius);background:var(--panel);border:1px solid var(--line);padding:16px;min-width:0;box-shadow:0 4px 19px #0002}h2{font-size:21px;font-weight:900;letter-spacing:-.035em}h3{font-size:16px;font-weight:850}
+.narrow{max-width:560px;margin:auto;display:grid;gap:12px}.hero{padding:22px 19px;background:linear-gradient(139deg,#254956,#192d3a 75%);border-color:#517c82}.hero h1{font-size:clamp(29px,8.5vw,42px);font-weight:950;letter-spacing:-.045em;line-height:1.18;margin-bottom:9px}.hero h1 span{color:var(--cyan)}.lock-demo{display:flex;gap:7px;margin:19px 0 14px}.lock-demo div{flex:1;min-width:0;border-radius:9px;border:1px solid #456a74;background:#122b36;padding:11px 4px;text-align:center;color:#b4e8e0;font:850 19px/1 ui-monospace,monospace}.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stats3>div{border:1px solid #41636b;border-radius:10px;padding:9px 5px;background:#132c36;text-align:center}.stats3 b{display:block;font:900 23px/1 ui-monospace,monospace;color:var(--cyan)}.stats3 span{display:block;font-size:10px;color:var(--muted);font-weight:800;margin-top:5px}
+.settings{display:grid;gap:13px}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.setting-row .label{font-weight:850;font-size:15px}.stepper{display:flex;align-items:center;gap:11px}.stepper button{width:42px;height:42px;border:1px solid #507480;border-radius:10px;background:#294653;color:var(--cyan);font-weight:900;font-size:23px}.stepper strong{font:900 23px/1 ui-monospace,monospace;min-width:19px;text-align:center}.segments{display:flex;gap:3px;background:#112632;border:1px solid var(--line);border-radius:10px;padding:4px}.segments button{min-height:37px;border-radius:7px;padding:7px 10px;background:transparent;color:var(--muted);font-size:13px;font-weight:850}.segments button.on{background:var(--cyan);color:#193b35}.how{display:grid;gap:10px}.how-row{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#d3e2e7}.how-row b{display:grid;place-items:center;background:#28505a;color:var(--cyan);width:24px;height:24px;border-radius:6px;font:850 12px ui-monospace,monospace;flex-shrink:0}
+.room-id{font:850 12px ui-monospace,monospace;color:var(--cyan);background:#102933;border:1px solid #406b72;border-radius:7px;padding:6px 8px}.lobby,.seats,.manual-hub{display:grid;gap:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.qr-wrap{padding:9px;background:#fff;width:min(100%,288px);border-radius:12px;justify-self:center}.qr-wrap canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.meta{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.meta span{border:1px solid #416778;border-radius:7px;background:#122c38;color:#cbdee5;font-size:12px;font-weight:800;padding:5px 8px}.note{background:#122b35;border:1px solid #385b66;color:#c9dfe3;font-size:12px;line-height:1.6;border-radius:10px;padding:11px}.note strong{color:var(--cyan)}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{font-size:13px}.copy-status{font-size:12px;color:var(--cyan)}.copy-status:empty{display:none}.link-show{border:1px solid var(--line);background:#142933;border-radius:9px;padding:0 10px}.link-show summary{font-size:12px;color:var(--muted);padding:10px 0;cursor:pointer}.link-show input{width:100%;min-width:0;margin-bottom:10px;border:1px solid var(--line);border-radius:7px;padding:8px;background:#11242e;font:12px ui-monospace,monospace}
+.seat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.seat{min-height:64px;padding:10px 6px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #4a7580;border-radius:11px;background:#24414e}.seat b{font:900 20px ui-monospace,monospace;color:var(--cyan)}.seat span{font-size:13px;font-weight:850}
+.manual-stage-list{display:grid;gap:8px}.stage-choice{display:flex;text-align:left;align-items:center;gap:11px;background:#24434d;border:1px solid #4a7179;border-radius:12px;padding:13px;color:var(--text);min-height:63px}.stage-choice .stage-no{font:900 24px/1 ui-monospace,monospace;color:var(--cyan)}.stage-choice .stage-name{font-size:16px;font-weight:900}.stage-choice .stage-memo{font-size:11px;color:var(--muted);margin-top:2px}.stage-choice .arrow{margin-left:auto;color:var(--cyan)}
+.manual-title{border-left:4px solid var(--amber);background:#283a3d}.manual-title h2{font-size:23px}.manual-card{display:grid;gap:10px;padding:15px}.role-tag{display:inline-block;border:1px solid #826644;background:#3e382c;color:var(--amber);border-radius:7px;padding:4px 8px;font-size:11px;font-weight:900;justify-self:start}.manual-card h3{font-size:18px}.manual-card .instruction{font-size:13px;color:var(--muted)}.lookup{border:1px solid #42616d;border-radius:9px;overflow:hidden}.lookup-row{display:grid;grid-template-columns:minmax(72px,.72fr) minmax(0,1.28fr);gap:8px;align-items:center;padding:10px 11px;background:#132b36;border-top:1px solid #355663}.lookup-row:first-child{border-top:0;background:#2a414b;color:var(--muted);font-size:11px;font-weight:850}.lookup-key{font-size:16px;font-weight:900;white-space:nowrap}.lookup-value{font-size:14px;font-weight:850;word-break:break-word;color:#d7f1ea}.manual-footer{font-size:12px;color:var(--muted);text-align:center}
+.control{display:grid;gap:12px;grid-template-columns:1fr;align-items:start}.operator-side,.input-side{display:grid;gap:12px;min-width:0;align-content:start}.status{display:grid;gap:9px}.timer-row{display:flex;justify-content:space-between;align-items:center;gap:10px}.timer{font:900 40px/1 ui-monospace,monospace;color:var(--cyan);letter-spacing:-.04em}.timer.urgent{color:var(--red)}.status .caption{display:block;margin-bottom:3px}.faults{display:flex;gap:4px}.fault{width:27px;height:27px;border:1px solid #547480;border-radius:6px;background:#24434e;display:grid;place-items:center;font:900 13px ui-monospace,monospace;color:#99c2c7}.fault.used{background:#573230;border-color:#a76863;color:var(--red)}.bar{height:6px;border-radius:5px;background:#385362;overflow:hidden}.bar i{display:block;background:var(--cyan);height:100%;transition:width .3s linear}.bar i.urgent{background:var(--red)}.lock-progress{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.lock-progress span{border:1px solid #41616d;background:#172e3a;border-radius:5px;text-align:center;padding:5px 0;font:750 11px/1 ui-monospace,monospace;color:#91afba}.lock-progress .done{background:#204d48;border-color:#5d9f94;color:var(--cyan)}.lock-progress .active{background:var(--amber);border-color:var(--amber);color:#473520}
+.stage-panel{display:grid;gap:12px}.stage-header{display:flex;align-items:baseline;justify-content:space-between;gap:7px}.stage-header h2{font-size:23px}.stage-id{font:900 13px ui-monospace,monospace;color:var(--amber)}.signals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.signal-box{display:grid;gap:6px;justify-items:center;background:#102833;border:1px solid #476d78;border-radius:11px;padding:10px 5px;min-width:0}.signal-box .sig-label{font-size:10px;font-weight:850;color:#b2cad0}.sig-symbol{font-size:31px;line-height:1.2;font-weight:900;color:#f3ecd6}.sig-lamp{width:32px;height:32px;border-radius:50%;border:2px solid #e3eaf499;box-shadow:0 0 15px #fcfcfa22}.sig-channel{font:900 30px/1.2 ui-monospace,monospace;color:var(--cyan)}.sig-text{font-size:12px;color:#dfe9eb;font-weight:800}
+.contacts{display:grid;gap:6px}.contact{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid #3e606c;background:#132d38;border-radius:9px;padding:8px 10px}.contact b{color:var(--amber);font-size:13px}.contact span{font-size:12px;color:#c6dbe0;font-weight:750}
+.operation{display:grid;gap:12px}.op-header{display:flex;align-items:center;justify-content:space-between;gap:9px}.op-header h2{font-size:20px}.entry{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.digit-box{display:grid;place-items:center;height:65px;background:#102632;border:2px solid #3e6473;border-radius:10px;font:900 37px/1 ui-monospace,monospace}.digit-box.active{border-color:var(--cyan)}.digit-box.empty{color:#637f88}.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.key{height:clamp(44px,12vw,56px);border:1px solid #4c7180;background:#294653;border-radius:10px;font:850 23px/1 ui-monospace,monospace}.key.small{font:800 12px/1 system-ui,sans-serif;color:var(--muted);background:#182f3c}.key:active:not(:disabled){background:var(--cyan);color:#17332c}.feedback{font-size:13px;color:var(--red);font-weight:850;text-align:center}.feedback:empty{display:none}
+.route-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.route-cell{height:clamp(60px,18vw,86px);border:1px solid #4a7584;background:#112c38;border-radius:10px;font:850 22px ui-monospace,monospace;display:grid;place-items:center;color:#aecad1}.route-cell.visited{background:#345451;color:var(--cyan);border-color:#72a799}.route-cell.current{background:#285f5a;border:2px solid var(--cyan);color:#c4ffed}.route-cell.next:not(:disabled){border:1px dashed var(--amber);color:var(--amber)}.route-cell:disabled{opacity:.65}.route-step{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.route-step span{border-radius:7px;background:#102b36;border:1px solid #3d6170;min-width:49px;padding:5px 8px;font-size:12px;color:#d8e9e9;font-weight:850;text-align:center}
+.switch-list{display:grid;gap:8px}.wire{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#132c37;border:1px solid #3d6270;border-radius:11px;padding:10px 9px}.wire-label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:850;min-width:0}.color-dot{width:17px;height:17px;border-radius:50%;border:1px solid #ffffffa0;flex-shrink:0}.wire-btns{display:flex;gap:4px}.wire-btn{min-height:38px;min-width:58px;border-radius:7px;border:1px solid #4f7480;background:#223e49;color:#c9dce4;font:850 12px system-ui,sans-serif}.wire-btn.on{background:var(--cyan);color:#183c33;border-color:var(--cyan)}.wire-btn.off{background:#f2aa9c;color:#412326;border-color:#f2aa9c}
+.result{text-align:center;padding:26px 16px;background:linear-gradient(145deg,#26534e,#1a2e3b);border-color:#658d87}.result.fail{background:linear-gradient(145deg,#513536,#24323c);border-color:#9d6967}.result h1{font-size:clamp(30px,8vw,42px);font-weight:950;color:var(--cyan);line-height:1.2;letter-spacing:-.04em}.result.fail h1{color:var(--red)}.result p{margin-top:9px}.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:15px}.result-stats>div{background:#122b35;border:1px solid #456a71;border-radius:9px;padding:12px 5px}.result-stats strong{display:block;font:900 21px ui-monospace,monospace;color:var(--cyan)}.result-stats span{font-size:10px;color:var(--muted);font-weight:800}
+.debrief{display:grid;gap:8px}.debrief-row{display:flex;align-items:center;gap:9px;justify-content:space-between;background:#142c37;border:1px solid #365c68;border-radius:9px;padding:10px 11px;font-size:13px}.debrief-row strong{color:var(--cyan)}
+.modal-shade{position:fixed;inset:0;display:grid;place-items:center;padding:17px;background:#060f17b5;z-index:20;backdrop-filter:blur(4px)}.modal{width:min(100%,370px);border:1px solid #638490;background:var(--panel);border-radius:17px;padding:20px;display:grid;gap:12px;box-shadow:0 18px 60px #0008}.modal h2{font-size:20px}.center{text-align:center}.center.panel{display:grid;gap:13px;padding:25px 18px}.center .timer{font-size:49px}.fade{animation:enter .2s ease-out}@keyframes enter{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}[hidden]{display:none!important}
+@media(min-width:720px){.shell{padding:30px 22px 50px}.header{margin-bottom:25px}.control{grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);gap:16px}.panel{padding:20px}.op-header h2{font-size:21px}.key{height:53px}.route-cell{height:85px}.narrow{gap:15px}.hero{padding:26px}}
+@media(max-width:360px){.shell{padding:14px 10px 24px}.panel{padding:13px}.brand-name{font-size:19px}.timer{font-size:35px}.wire-label{font-size:12px}.wire-btn{min-width:50px}.lookup-row{padding:9px 8px}.signals{gap:4px}.sig-symbol{font-size:28px}.sig-lamp{width:28px;height:28px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-.mode-setting{align-items:center}.mode-setting .segmented button{font-size:12px;padding:8px 10px}
-.lobby{display:grid;gap:12px}.lobby-title{display:flex;align-items:center;justify-content:space-between;gap:8px}.room-id{font:850 13px ui-monospace,monospace;background:#12271c;border:1px solid #496651;color:var(--mint);padding:6px 8px;border-radius:7px}
-.qr-wrap{padding:12px;background:#fff;border-radius:15px;width:min(100%,300px);justify-self:center;display:grid;place-items:center;box-shadow:0 4px 18px #0003}.qr-wrap canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.qr-wrap #qrError{color:#314839;font-size:12px}
-.room-meta{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.room-meta span{padding:5px 8px;background:#172b20;border:1px solid #49624e;color:#d7e4d1;font-size:12px;font-weight:800;border-radius:7px}.lobby-note{padding:12px;background:#243b2c;border:1px solid #57745d;border-radius:10px;font-size:13px;color:#d9e6d8}.lobby-note strong{color:var(--mint)}.lobby .two-actions button{font-size:12px}.copy-status{font-size:12px;color:var(--mint)}.copy-status:empty{display:none}.invite-link{background:#14271d;border:1px solid #3d5b46;border-radius:10px;padding:0 11px}.invite-link summary{font-size:12px;color:#c5d5c4;cursor:pointer;padding:10px 0}.invite-link input{display:block;width:100%;margin:0 0 10px;border:1px solid #496651;background:#0e1e15;border-radius:7px;padding:8px;font:12px ui-monospace,monospace;color:#e3ecd9;min-width:0}
-.joined-seats{display:grid;gap:12px}.seat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.seat{display:flex;align-items:center;gap:8px;justify-content:center;background:#2b4431;border:1px solid #5e7f64;border-radius:10px;min-height:60px;padding:10px 6px}.seat b{font:900 20px ui-monospace,monospace;color:var(--mint)}.seat span{font-size:12px;font-weight:850}.seat:active{background:#54785a}
-.review-clock{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);background:#14261d;border-radius:11px;margin-bottom:14px}.review-clock .timer{font-size:26px}.pass .review-clock{margin-bottom:0}
-[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="shell" id="app"></div>
-<noscript>JavaScriptを有効にしてください。</noscript>
+<div class="shell" id="app"></div><noscript>JavaScriptを有効にしてください。</noscript>
 <script>
 (()=>{
 "use strict";
-const DIGITS="0123456789",TOTAL=12,FAKES=2,LIMIT=3;
-const CODES=[];
-function allCodes(a=[]){
- if(a.length===4){
-  const mask=a.reduce((m,d)=>m|(1<<d),0);
-  CODES.push({a,code:a.join(""),mask,sum:a.reduce((s,d)=>s+d,0),odd:a.filter(d=>d%2).length,min:Math.min(...a),max:Math.max(...a)});return
- }
- for(let d=0;d<10;d++)if(!a.includes(d))allCodes([...a,d]);
-}
-allCodes();
-const has=(c,d)=>Boolean(c.mask&(1<<d));
-const yesno=b=>b?"含まれている":"含まれていない";
-const pos=i=>["1桁目","2桁目","3桁目","4桁目"][i];
-const half=s=>s===0?"左側2桁":"右側2桁";
-let randomSource=Math.random;
-const rand=n=>Math.floor(randomSource()*n);
-const pick=a=>a[rand(a.length)];
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-const FAMILIES={};let serial=0;
-function add(type,text,check,actual){
- (FAMILIES[type]??=[]).push({id:serial++,type,text,check,actual});
-}
-for(let d=0;d<10;d++){
- add("has",d+"が含まれている。",c=>has(c,d),c=>d+"は"+yesno(has(c,d))+"。");
- add("omit",d+"は含まれていない。",c=>!has(c,d),c=>d+"は"+yesno(has(c,d))+"。");
- for(let p=0;p<4;p++){
-  add("at",pos(p)+"は"+d+"である。",c=>c.a[p]===d,c=>pos(p)+"は"+c.a[p]+"。");
-  add("notAt",pos(p)+"は"+d+"ではない。",c=>c.a[p]!==d,c=>pos(p)+"は"+c.a[p]+"。");
- }
- for(const s of [0,2]){
-  add("half",d+"は"+half(s)+"にある。",c=>c.a.slice(s,s+2).includes(d),c=>has(c,d)?d+"は"+half(c.a.indexOf(d)<2?0:2)+"にある。":d+"は含まれていない。");
- }
- for(let e=d+1;e<10;e++){
-  add("xor",d+"と"+e+"のうち、片方だけが含まれている。",c=>has(c,d)!==has(c,e),c=>has(c,d)&&has(c,e)?d+"と"+e+"の両方が含まれている。":!has(c,d)&&!has(c,e)?d+"も"+e+"も含まれていない。":(has(c,d)?d:e)+"だけが含まれている。");
-  add("adjacent",d+"と"+e+"が含まれ、隣り合っている。",c=>has(c,d)&&has(c,e)&&Math.abs(c.a.indexOf(d)-c.a.indexOf(e))===1,c=>has(c,d)&&has(c,e)?d+"は"+pos(c.a.indexOf(d))+"、"+e+"は"+pos(c.a.indexOf(e))+"。":(has(c,d)?e:d)+"は含まれていない。");
- }
- for(let e=0;e<10;e++)if(d!==e){
-  add("order",d+"と"+e+"が含まれ、"+d+"は"+e+"より左にある。",c=>has(c,d)&&has(c,e)&&c.a.indexOf(d)<c.a.indexOf(e),c=>has(c,d)&&has(c,e)?d+"は"+pos(c.a.indexOf(d))+"、"+e+"は"+pos(c.a.indexOf(e))+"。":(has(c,d)?e:d)+"は含まれていない。");
- }
-}
-for(let p=0;p<4;p++){
- for(let q=0;q<4;q++)if(p!==q)add("compare",pos(p)+"は"+pos(q)+"より大きい。",c=>c.a[p]>c.a[q],c=>pos(p)+"は"+c.a[p]+"、"+pos(q)+"は"+c.a[q]+"。");
- for(let n=0;n<2;n++)add("parity",pos(p)+"は"+(n?"奇数":"偶数")+"である。",c=>c.a[p]%2===n,c=>pos(p)+"は"+c.a[p]+"（"+(c.a[p]%2?"奇数":"偶数")+"）。");
-}
-for(let n=0;n<=4;n++)add("odd", "奇数がちょうど"+n+"個含まれている。",c=>c.odd===n,c=>"奇数は"+c.odd+"個。");
-for(let n=6;n<=30;n++)add("sum","4つの数字の合計は"+n+"である。",c=>c.sum===n,c=>"数字の合計は"+c.sum+"。");
-for(const s of [0,2])for(let n=1;n<=17;n++)add("pairSum",half(s)+"の数字の合計は"+n+"である。",c=>c.a[s]+c.a[s+1]===n,c=>half(s)+"の数字の合計は"+(c.a[s]+c.a[s+1])+"。");
-for(let n=1;n<=9;n++)add("diff","1桁目と4桁目の数字の差（絶対値）は"+n+"である。",c=>Math.abs(c.a[0]-c.a[3])===n,c=>"1桁目と4桁目の差は"+Math.abs(c.a[0]-c.a[3])+"。");
-for(let n=3;n<=9;n++)add("max","最も大きい数字は"+n+"である。",c=>c.max===n,c=>"最も大きい数字は"+c.max+"。");
-for(let n=0;n<=6;n++)add("min","最も小さい数字は"+n+"である。",c=>c.min===n,c=>"最も小さい数字は"+c.min+"。");
-const TYPES=Object.keys(FAMILIES), MATH=new Set(["sum","pairSum","diff"]);
-const ALL_CLUES=TYPES.flatMap(t=>FAMILIES[t]);
-function fails(code,clues,stop=FAKES){
- let n=0;for(const clue of clues){if(!clue.check(code)&&++n>stop)return n}return n
-}
-function solutions(clues,stop=2){
- const out=[];for(const code of CODES)if(fails(code,clues)===FAKES){out.push(code);if(out.length>=stop)break}return out
-}
-function variedClues(code){
- const pools={};
- for(const t of TYPES){pools[t]=[[],[]];for(const clue of FAMILIES[t])pools[t][clue.check(code)?1:0].push(clue)}
- const counts={}, picked=[],used=new Set();
- let mathCount=0;
- // 真のヒントを先に確保し、計算系を抑えながら偽のヒントも選ぶ。
- for(const truth of [...Array(TOTAL-FAKES).fill(1),...Array(FAKES).fill(0)]){
-  const possible=TYPES.filter(t=>(counts[t]||0)<2&&(!MATH.has(t)||mathCount<2)&&pools[t][truth].some(x=>!used.has(x.id)));
-  if(!possible.length)return null;
-  const t=pick(possible), choices=pools[t][truth].filter(x=>!used.has(x.id));
-  const clue=pick(choices);picked.push(clue);used.add(clue.id);counts[t]=(counts[t]||0)+1;if(MATH.has(t))mathCount++;
- }
- // 数字の有無・場所・順番のヒントが不足しないようにする。
- const digitTypes=new Set(["has","omit","xor","half","min","max"]);
- const arrangement=new Set(["at","notAt","half","order","adjacent","compare","parity"]);
- if(picked.filter(c=>digitTypes.has(c.type)).length<3||picked.filter(c=>arrangement.has(c.type)).length<4)return null;
- return shuffle(picked)
-}
-function fallbackPuzzle(){
- // 通常のランダム生成がまれに上限を超えた場合、必ず一意になる構成を使う。
- const code=pick(CODES);
- const lookup=(t,text)=>FAMILIES[t].find(c=>c.text===text);
- const trueClues=code.a.map((d,i)=>lookup("at",pos(i)+"は"+d+"である。"));
- trueClues.push(...code.a.map(d=>lookup("has",d+"が含まれている。")));
- trueClues.push(lookup("sum","4つの数字の合計は"+code.sum+"である。"));
- trueClues.push(lookup("max","最も大きい数字は"+code.max+"である。"));
- const absent=shuffle([...DIGITS].map(Number).filter(d=>!has(code,d))).slice(0,2);
- const clues=shuffle([...trueClues,...absent.map(d=>lookup("has",d+"が含まれている。"))]);
- if(clues.some(x=>!x)||solutions(clues).length!==1)throw Error("Unable to verify puzzle");
- return {code,clues,fallback:true}
-}
-function generate(){
- for(let n=0;n<160;n++){
-  const code=pick(CODES),clues=variedClues(code);
-  if(clues){const found=solutions(clues);if(found.length===1&&found[0].code===code.code)return {code,clues,fallback:false}}
- }
- return fallbackPuzzle()
-}
-function deal(puzzle,players){
- const order=shuffle(Array.from({length:players},(_,i)=>i));
- const hands=Array.from({length:players},()=>[]);
- // 全員に均等に配り、割り切れない分の配布先もランダムに決める。
- puzzle.clues.forEach((clue,i)=>{
-  const who=order[i%players];hands[who].push({...clue,no:i+1,who});
- });
- return hands
-}
+const PUBLIC="https://password-game.yoshi-shift.workers.dev/",VERSION=1,LOCKS=6,MAX_FAULTS=3;
+const SYMBOLS=[["▲","三角"],["●","丸"],["■","四角"],["◆","ひし形"],["✚","十字"],["☾","月"]];
+const COLORS=[["赤","#f06c75"],["青","#6eb6fc"],["黄","#f4cd64"],["緑","#6fce91"]];
+const CHANNELS=[1,2,3,4], DIGITS="0123456789";
+const DIRS=["上","右","下","左"],DXY=[[-1,0],[0,1],[1,0],[0,-1]];
+const TYPES={auth:"認証ロック",route:"搬送ロック",wire:"配電ロック"};
 const app=document.getElementById("app");
-let settings={players:4,minutes:5,mode:"multi"},G=null,phase="menu",modal=null,generation=0;
-const label=i=>"プレイヤー "+(i+1);
+const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
-const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return pad(Math.floor(s/60))+":"+pad(s%60)};
-const stamp=ms=>{const s=Math.max(0,Math.floor(ms/1000));return pad(Math.floor(s/60))+":"+pad(s%60)};
+const names=i=>"P"+(i+1);
+const fmt=ms=>{const t=Math.ceil(Math.max(0,ms)/1000);return pad(Math.floor(t/60))+":"+pad(t%60)};
+const duration=ms=>{const t=Math.floor(Math.max(0,ms)/1000);return pad(Math.floor(t/60))+":"+pad(t%60)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function seedHex(){
+ const n=typeof crypto!=="undefined"&&crypto.getRandomValues?crypto.getRandomValues(new Uint32Array(1))[0]:Math.floor(Math.random()*4294967296);
+ return n.toString(16).padStart(8,"0")
+}
+function rng(seed){
+ let a=parseInt(seed,16)>>>0;
+ return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}
+}
+const int=(r,n)=>Math.floor(r()*n);
+const pick=(r,a)=>a[int(r,a.length)];
+function shuffle(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=int(r,i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const symLabel=i=>SYMBOLS[i][0]+" "+SYMBOLS[i][1];
+const colLabel=i=>COLORS[i][0]+"色";
+const table=(name,task,head1,head2,rows)=>({name,task,head1,head2,rows});
+const cellMove=(id,d)=>{const y=Math.floor(id/3)+DXY[d][0],x=id%3+DXY[d][1];return x>=0&&x<3&&y>=0&&y<3?y*3+x:-1};
+const orderNames=["①","②","③"], orders=[[0,1,2],[2,0,1],[1,2,0],[1,0,2],[0,2,1],[2,1,0]];
+function makeStage(r,type){
+ const symbol=int(r,6),color=int(r,4),channel=int(r,4),panel={symbol,color,channel};
+ if(type==="auth"){
+  const a=Array.from({length:6},()=>int(r,10));
+  const b=Array.from({length:4},()=>int(r,10));
+  const c=Array.from({length:4},()=>({digit:int(r,10),order:pick(r,orders)}));
+  const digit=[a[symbol],b[color],c[channel].digit];
+  return {type,panel,answer:c[channel].order.map(i=>digit[i]).join(""),manuals:[
+   table("記号照合","操作担当に表示中の記号を聞き、①の数字を伝える。","記号","①の数字",a.map((v,i)=>[symLabel(i),String(v)])),
+   table("信号照合","操作担当に信号の色を聞き、②の数字を伝える。","信号","②の数字",b.map((v,i)=>[colLabel(i),String(v)])),
+   table("認証順序","チャンネル番号を聞き、③の数字と入力順を伝える。","CH","③ / 入力順",c.map((v,i)=>["CH "+(i+1),v.digit+" ／ "+v.order.map(x=>orderNames[x]).join(" → ")]))
+  ]}
+ }
+ if(type==="route"){
+  const first=Array.from({length:6},()=>int(r,4));
+  const turn=Array.from({length:4},()=>int(r,2)?1:-1);
+  const last=Array.from({length:4},()=>int(r,2));
+  const d1=first[symbol],d2=(d1+turn[color]+4)%4,d3=((last[channel]?d1:d2)+2)%4;
+  const path=[cellMove(4,d1)];path.push(cellMove(path[0],d2));path.push(cellMove(path[1],d3));
+  if(path.some(x=>x<0))throw Error("Invalid route");
+  return {type,panel,answer:path,manuals:[
+   table("初動指令","表示中の記号を聞き、中心からの1手目の方向を伝える。","記号","1手目",first.map((v,i)=>[symLabel(i),DIRS[v]])),
+   table("旋回指令","信号の色を聞き、1手目の移動方向から右または左へ90度曲がる指令を伝える。","信号","2手目",turn.map((v,i)=>[colLabel(i),v===1?"右に90°":"左に90°"])),
+   table("復帰指令","チャンネルを聞き、どの移動方向の反対に進むか伝える。","CH","3手目",last.map((v,i)=>["CH "+(i+1),v?"1手目と逆":"2手目と逆"]))
+  ]}
+ }
+ const wireOrder=shuffle(r,[0,1,2,3]);
+ const a=Array.from({length:6},()=>int(r,4));
+ const b=Array.from({length:4},()=>int(r,4));
+ if(b[color]===a[symbol])b[color]=(b[color]+1+int(r,3))%4;
+ const restRule=Array.from({length:4},()=>int(r,4));
+ const rules=["残り全部ON","残り全部OFF","残りの小さい番号をON・大きい番号をOFF","残りの小さい番号をOFF・大きい番号をON"];
+ const states=wireOrder.map(c=>c===a[symbol]?1:c===b[color]?0:null);
+ const indices=states.map((v,i)=>v===null?i:-1).filter(i=>i>=0);
+ const rule=restRule[channel];
+ const values=[[1,1],[0,0],[1,0],[0,1]][rule];
+ indices.forEach((p,i)=>states[p]=values[i]);
+ return {type,panel:{...panel,wires:wireOrder},answer:states,manuals:[
+  table("起動配線","操作画面の記号を聞き、必ずONにする配線色を伝える。","記号","この配線はON",a.map((v,i)=>[symLabel(i),colLabel(v)])),
+  table("遮断配線","警告信号の色を聞き、必ずOFFにする配線色を伝える。","信号","この配線はOFF",b.map((v,i)=>[colLabel(i),colLabel(v)])),
+  table("残回路指令","チャンネルを聞き、ON/OFFがまだ決まっていない2本に適用する。残り2本の配線番号の大小で判断する。","CH","残り2本",restRule.map((v,i)=>["CH "+(i+1),rules[v]]))
+ ]}
+}
+function makeMission(room){
+ const r=rng(room.seed),seats=shuffle(r,Array.from({length:room.players-1},(_,i)=>i+1)),types=["auth","route","wire",...shuffle(r,["auth","route","wire"])];
+ let cursor=0;
+ return types.map((type,i)=>{
+  const stage=makeStage(r,type);
+  const count=Math.min(3,seats.length);
+  const active=Array.from({length:count},()=>seats[(cursor++)%seats.length]);
+  const owners=[active[0],active[1],active[2]??active[1]];
+  return {...stage,no:i+1,owners,manuals:stage.manuals.map((m,j)=>({...m,owner:owners[j]}))}
+ })
+}
+function validRoom(hash){
+ const m=/^#link=(\d+)\.([0-9a-f]{8})\.([3-8])\.(5|7|10)$/i.exec(hash);
+ return m&&Number(m[1])===VERSION?{seed:m[2].toLowerCase(),players:Number(m[3]),minutes:Number(m[4])}:null
+}
+function roomURL(room){
+ const base=typeof location!=="undefined"&&/^https?:$/.test(location.protocol)?location.origin+location.pathname:PUBLIC;
+ return base+"#link="+VERSION+"."+room.seed+"."+room.players+"."+room.minutes
+}
 // QR Code Model 2, version 5-L, byte mode. 37 modules + four-module quiet zone.
 // Single Reed-Solomon block: 108 data codewords, 26 error-correction codewords.
 function qrMatrix(message){
@@ -270,266 +222,159 @@ function drawRoomQR(canvas,url){
  ctx.fillStyle="#fff";ctx.fillRect(0,0,edge,edge);ctx.fillStyle="#000";
  m.forEach((row,y)=>row.forEach((dark,x)=>{if(dark)ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale)}))
 }
-
-const PUBLIC_URL="https://password-game.yoshi-shift.workers.dev/";
-const ROOM_VER="1";
-function roomSeed(){
- let value;
- if(typeof crypto!=="undefined"&&typeof crypto.getRandomValues==="function")value=crypto.getRandomValues(new Uint32Array(1))[0];
- else value=Math.floor(Math.random()*0x100000000);
- return value.toString(16).padStart(8,"0")
+let settings={players:4,minutes:7},room=null,mission=null,phase="menu",modal=false,selectedSeat=null,manualStage=null,stageIndex=0,faults=0,entry=null,deadline=0,paused=null,remainingEnd=0,feedback="",result=null,generation=0;
+const current=()=>mission?.[stageIndex];
+function header(){return '<header class="header"><div class="brand"><span class="brand-icon" aria-hidden="true">↔</span><div><div class="brand-name">LINK VAULT</div><div class="brand-jp">通信金庫｜協力脱出ミッション</div></div></div>'+(phase==="menu"?"":'<button class="ghost" data-act="home">ホーム</button>')+'</header>'}
+function menuHTML(){
+ return '<main class="narrow fade"><section class="hero panel"><h1>情報をつなぎ、<br><span>金庫を解錠せよ。</span></h1><p class="muted">操作画面と操作資料は別々のスマホに表示されます。画面を見せず、言葉だけで6つのロックを解除しよう。</p><div class="lock-demo" aria-hidden="true"><div>▲</div><div>CH</div><div>⇢</div><div>ON</div><div>?</div><div>◆</div></div><div class="stats3"><div><b>06</b><span>解除するロック</span></div><div><b>3–8</b><span>参加人数</span></div><div><b>03</b><span>ミスで終了</span></div></div></section><section class="settings panel"><h2>ミッション設定</h2><div class="setting-row"><span class="label">参加人数</span><div class="stepper"><button data-act="players" data-delta="-1" aria-label="人数を減らす" '+(settings.players===3?"disabled":"")+'>−</button><strong>'+settings.players+'</strong><button data-act="players" data-delta="1" aria-label="人数を増やす" '+(settings.players===8?"disabled":"")+'>＋</button></div></div><div class="setting-row"><span class="label">制限時間</span><div class="segments">'+[5,7,10].map(m=>'<button data-act="minutes" data-value="'+m+'" class="'+(m===settings.minutes?"on":"")+'">'+m+'分</button>').join("")+'</div></div><p class="note">代表者1人が操作し、他の人は資料担当です。担当するロック・資料はステージごとに変わります。</p></section><button class="primary" data-act="start">QRで部屋を作る</button><section class="how panel"><h3>遊び方</h3><div class="how-row"><b>1</b><span>代表者は金庫の操作画面、他の人はQRから参加。</span></div><div class="how-row"><b>2</b><span>代表者が記号・色・チャンネルを読み上げ、資料担当が正しい操作を伝える。画面は見せない。</span></div><div class="how-row"><b>3</b><span>6つのロックを順番に解除。時間切れ、または3回ミスで終了。</span></div></section></main>'
 }
-function seeded(seed){
- let a=parseInt(seed,16)>>>0;
- return ()=>{
-  a=(a+0x6D2B79F5)>>>0;let x=a;
-  x=Math.imul(x^(x>>>15),x|1);x^=x+Math.imul(x^(x>>>7),x|61);
-  return ((x^(x>>>14))>>>0)/4294967296;
- }
-}
-function sameRoom(room){
- const old=randomSource;randomSource=seeded(room.seed);
- try{const puzzle=generate();return {puzzle,hands:deal(puzzle,room.players)}}finally{randomSource=old}
-}
-function roomURL(room){
- let base=PUBLIC_URL;
- if(typeof location!=="undefined"&&/^https?:$/.test(location.protocol))base=location.origin+location.pathname;
- return base+"#room="+ROOM_VER+"."+room.seed+"."+room.players+"."+room.minutes
-}
-function parseRoom(hash){
- const m=/^#room=(\d+)\.([0-9a-f]{8})\.([3-8])\.(3|5|7)$/i.exec(hash);
- if(!m||m[1]!==ROOM_VER)return null;
- return {seed:m[2].toLowerCase(),players:Number(m[3]),minutes:Number(m[4])}
-}
-function inviteHTML(){
- const url=roomURL(G.room);
- return '<main class="narrow fade"><section class="panel lobby"><div class="lobby-title"><h2>みんなを招待する</h2><span class="room-id">'+G.room.seed.toUpperCase()+'</span></div><p class="muted">標準カメラでQRコードを読み取ると、この部屋の参加画面が開きます。</p><div class="qr-wrap"><canvas id="roomQR" role="img" aria-label="この部屋の参加URLを含むQRコード"></canvas><p id="qrError" class="muted" hidden>QRを表示できません。参加リンクをご利用ください。</p></div><div class="room-meta"><span>'+G.players+'人</span><span>'+G.minutes+'分</span><span>偽情報2枚</span></div><div class="lobby-note">代表者は <strong>プレイヤー1</strong> です。他の参加者は <strong>2〜'+G.players+'</strong> の番号を1人ずつ選んでください。</div><div class="two-actions"><button class="alt-btn" data-act="copy">参加リンクをコピー</button><button class="alt-btn" data-act="share">リンクを共有</button></div><div class="copy-status" id="copyStatus" role="status"></div><details class="invite-link"><summary>参加リンクを表示</summary><input id="inviteUrl" type="url" readonly value="'+esc(url)+'" aria-label="参加用URL"></details></section><section class="panel lobby"><h3>開始準備</h3><button class="alt-btn" data-act="host-hint">'+(G.hostReady?"代表者のヒントをもう一度見る":"代表者のヒントを確認する")+'</button><p class="muted">参加者全員がヒントを確認したら、代表者が下のボタンを押してください。参加状況の自動同期はありません。</p><button class="main-btn" data-act="host-ready" '+(!G.hostReady?"disabled":"")+'>準備完了・議論へ</button></section></main>'
+function roomMeta(){return '<div class="meta"><span>'+room.players+'人</span><span>'+room.minutes+'分</span><span>ロック6個</span></div>'}
+function lobbyHTML(){
+ return '<main class="narrow fade"><section class="panel lobby"><div class="row"><h2>参加者を招待</h2><span class="room-id">'+room.seed.toUpperCase()+'</span></div><p class="muted">標準カメラでQRを読み取ると、資料担当の画面が開きます。</p><div class="qr-wrap"><canvas id="qr" aria-label="参加用QRコード" role="img"></canvas></div>'+roomMeta()+'<p class="note"><strong>代表者はP1（操作担当）</strong>。他の参加者はP2〜P'+room.players+'を1人ずつ選んでください。</p><div class="two"><button class="secondary" data-act="copy">リンクをコピー</button><button class="secondary" data-act="share">リンクを共有</button></div><div id="copyStatus" class="copy-status" role="status"></div><details class="link-show"><summary>参加リンクを表示</summary><input id="invite" readonly value="'+esc(roomURL(room))+'" aria-label="参加URL"></details></section><section class="panel lobby"><h3>全員の準備ができたら</h3><p class="muted">資料担当は各自の番号を選び、担当ロックを確認してください。参加・進行の自動同期はありません。</p><button class="primary" data-act="begin">ミッション開始</button></section></main>'
 }
 function joinHTML(){
- return '<main class="narrow fade"><section class="hero panel"><h1>金庫に参加</h1><p class="muted">この部屋の自分の番号を選んでください。代表者と重複しないよう、声を掛け合って決めましょう。</p><div class="room-meta" style="margin-top:13px"><span>部屋 '+G.room.seed.toUpperCase()+'</span><span>'+G.players+'人</span><span>'+G.minutes+'分</span></div></section><section class="panel joined-seats"><h2>あなたの番号</h2><p class="muted">プレイヤー1は代表者です。</p><div class="seat-grid">'+Array.from({length:G.players-1},(_,i)=>'<button class="seat" data-act="join-seat" data-who="'+(i+1)+'"><b>'+String(i+2).padStart(2,"0")+'</b><span>プレイヤー '+(i+2)+'</span></button>').join("")+'</div></section><p class="rules-note">各自の端末でヒントを確認し、議論や解錠はその場で代表者と進めます。自動同期は行いません。</p></main>'
+ return '<main class="narrow fade"><section class="hero panel"><h1>資料担当として参加</h1><p class="muted">代表者と番号が重ならないよう、担当者番号を選択してください。</p>'+roomMeta()+'</section><section class="panel seats"><div class="row"><h2>あなたの番号</h2><span class="room-id">'+room.seed.toUpperCase()+'</span></div><p class="muted">P1は代表者。ここでは他の番号を選びます。</p><div class="seat-grid">'+Array.from({length:room.players-1},(_,i)=>'<button class="seat" data-act="seat" data-seat="'+(i+1)+'"><b>P'+(i+2)+'</b><span>資料担当</span></button>').join("")+'</div></section></main>'
 }
-function joinHintHTML(){
- if(G.partHidden)return '<main class="narrow fade"><section class="pass panel"><div class="person-mark" aria-hidden="true">'+(G.who+1)+'</div><h2>ヒントを隠しました</h2><p class="muted">代表者と一緒に議論してください。いつでもヒントを再確認できます。</p><button class="main-btn" data-act="part-show">ヒントを再確認</button><button class="alt-btn" data-act="join-back">番号を選び直す</button></section></main>';
- const hand=G.hands[G.who];
- return '<main class="narrow fade"><section class="panel"><div class="private-head"><h2>'+label(G.who)+'の手掛かり</h2><span class="caption">'+hand.length+'枚</span></div><p class="muted" style="margin:6px 0 14px">部屋 '+G.room.seed.toUpperCase()+'</p><div class="private-cards">'+hand.map(c=>'<article class="private-card"><span class="clue-num">'+pad(c.no)+'</span><p>'+c.text+'</p></article>').join("")+'</div><p class="rules-note" style="margin-top:12px">正しいかどうかは不明です。自分の情報をみんなに伝えて、協力して解読してください。</p></section><button class="main-btn" data-act="part-hide">確認完了・画面を隠す</button><button class="alt-btn" data-act="join-back">番号を選び直す</button><p class="caption" style="text-align:center">時間・暗号の入力は代表者のスマホで行います。</p></main>'
+function assignedStages(seat){return mission.filter(s=>s.owners.includes(seat))}
+function manualHub(){
+ return '<main class="narrow fade"><section class="panel manual-hub"><div class="row"><h2>'+names(selectedSeat)+'の操作資料</h2><span class="room-id">'+room.seed.toUpperCase()+'</span></div><p class="muted">操作担当がロック番号を知らせたら、その資料を開いてください。番号がないロックは他の人の担当です。</p><div class="manual-stage-list">'+assignedStages(selectedSeat).map(s=>'<button class="stage-choice" data-act="manual" data-stage="'+(s.no-1)+'"><span class="stage-no">'+pad(s.no)+'</span><div><div class="stage-name">'+TYPES[s.type]+'</div><div class="stage-memo">'+s.manuals.filter(m=>m.owner===selectedSeat).map(m=>m.name).join(" · ")+'</div></div><span class="arrow">›</span></button>').join("")+'</div><p class="note">画面を操作担当に見せず、聞かれた情報を表で調べて口頭で伝えてください。</p></section><button class="secondary" data-act="back-seats">番号を選び直す</button></main>'
 }
-function errorRoomHTML(){return '<main class="narrow"><section class="pass panel"><h2>招待リンクを開けません</h2><p class="muted">リンクの形式が正しくないか、バージョンが異なります。代表者のQRコードをもう一度読み取ってください。</p><button class="main-btn" data-act="menu">ホームに戻る</button></section></main>'}
-function buildState(puzzle,hands,players,minutes,mode,room=null){
- return {puzzle,hands,players,minutes,who:0,mode,room,hostReady:false,partHidden:false,marked:new Set(),guesses:[],entry:"",feedback:"",deadline:0,paused:null,previousPhase:"board",remainingAtEnd:0,result:null,reviewReturn:"board",reviewWho:0}
+function manualCard(m){
+ return '<section class="panel manual-card"><span class="role-tag">'+names(m.owner)+' 専用資料</span><h3>'+m.name+'</h3><p class="instruction">'+m.task+'</p><div class="lookup" aria-label="'+m.name+'の照合表"><div class="lookup-row"><span>'+m.head1+'</span><span>'+m.head2+'</span></div>'+m.rows.map(([k,v])=>'<div class="lookup-row"><span class="lookup-key">'+k+'</span><span class="lookup-value">'+v+'</span></div>').join("")+'</div></section>'
 }
-function joinFromHash(hash){
- const room=parseRoom(hash);
- ++generation;G=null;modal=null;
- if(!room){show("join-error");return}
- show("loading");const id=generation;
- setTimeout(()=>{
-  if(id!==generation)return;
-  const {puzzle,hands}=sameRoom(room);
-  G=buildState(puzzle,hands,room.players,room.minutes,"participant",room);
-  show("join")
- },30)
+function manualHTML(){
+ const s=mission[manualStage],cards=s.manuals.filter(m=>m.owner===selectedSeat);
+ return '<main class="narrow fade"><section class="panel manual-title"><div class="row"><span class="caption">'+names(selectedSeat)+' · ロック '+pad(s.no)+'</span><span class="room-id">'+room.seed.toUpperCase()+'</span></div><h2>'+TYPES[s.type]+' 資料</h2><p class="muted">操作担当の画面に出ている情報を聞き、該当する行を調べます。</p></section>'+cards.map(manualCard).join("")+'<button class="secondary" data-act="manual-back">担当ロック一覧に戻る</button><p class="manual-footer">時間・正誤の判定は操作担当の端末で行います。</p></main>'
 }
-function clearRoomHash(){
- if(typeof location!=="undefined"&&location.hash.startsWith("#room=")&&typeof history!=="undefined")history.replaceState(null,"",location.pathname+location.search)
+function leftTime(){return Math.max(0,paused!==null?paused:deadline-Date.now())}
+function statusHTML(){
+ const left=leftTime(),urgent=left<=60000;
+ return '<section class="status panel"><div class="timer-row"><div><span class="caption">残り時間</span><b id="timer" class="timer '+(urgent?"urgent":"")+'">'+fmt(left)+'</b></div><div><span class="caption">ミス '+faults+' / '+MAX_FAULTS+'</span><div class="faults">'+Array.from({length:MAX_FAULTS},(_,i)=>'<span class="fault '+(i<faults?"used":"")+'">'+(i<faults?"×":"—")+'</span>').join("")+'</div></div><button class="ghost" data-act="pause">一時停止</button></div><div class="bar"><i id="timefill" class="'+(urgent?"urgent":"")+'" style="width:'+100*left/(room.minutes*60000)+'%"></i></div><div class="lock-progress">'+Array.from({length:LOCKS},(_,i)=>'<span class="'+(i<stageIndex?"done":i===stageIndex?"active":"")+'">'+(i<stageIndex?"✓":pad(i+1))+'</span>').join("")+'</div></section>'
 }
-async function inviteAction(share){
- if(!G||phase!=="lobby")return;
- const url=roomURL(G.room),status=document.getElementById("copyStatus");
- try{
-  if(share&&typeof navigator.share==="function"){await navigator.share({title:"偽情報金庫に参加",text:"このリンクを開いて自分の番号を選んでください。",url});return}
-  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url);if(status)status.textContent="参加リンクをコピーしました。";return}
- }catch(e){if(e?.name==="AbortError")return}
- const input=document.getElementById("inviteUrl");if(input){input.closest("details").open=true;input.focus();input.select();input.setSelectionRange(0,input.value.length)}
- let copied=false;try{copied=document.execCommand("copy")}catch{}
- if(status)status.textContent=copied?"参加リンクをコピーしました。":"表示されたリンクを長押ししてコピーしてください。"
+function stageHTML(){
+ const s=current(),p=s.panel;
+ return '<section class="stage-panel panel"><div class="stage-header"><h2>'+TYPES[s.type]+'</h2><span class="stage-id">LOCK '+pad(s.no)+'</span></div><p class="muted">ロック番号と、以下の表示を担当者に伝えてください。</p><div class="signals"><div class="signal-box"><span class="sig-label">記号</span><span class="sig-symbol">'+SYMBOLS[p.symbol][0]+'</span><span class="sig-text">'+SYMBOLS[p.symbol][1]+'</span></div><div class="signal-box"><span class="sig-label">信号色</span><span class="sig-lamp" style="background:'+COLORS[p.color][1]+'"></span><span class="sig-text">'+colLabel(p.color)+'</span></div><div class="signal-box"><span class="sig-label">チャンネル</span><span class="sig-channel">'+pad(p.channel+1)+'</span><span class="sig-text">CH '+(p.channel+1)+'</span></div></div><h3>今回の資料担当</h3><div class="contacts">'+s.manuals.map(m=>'<div class="contact"><span>'+m.name+'</span><b>'+names(m.owner)+'</b></div>').join("")+'</div></section>'
 }
-
-function header(){return '<header><div class="brand"><span class="brand-icon" aria-hidden="true">F✳</span><div><div class="brand-name">FALSE VAULT</div><div class="brand-jp">偽情報金庫｜協力型暗号推理</div></div></div>'+(phase==="menu"?"":'<button class="ghost" data-act="home">ホーム</button>')+'</header>'}
-function menuHTML(){
- const p=settings.players,each=Math.floor(TOTAL/p),extra=TOTAL%p;
- const distribution=extra?(p-extra)+"人に"+each+"枚、"+extra+"人に"+(each+1)+"枚":"1人あたり"+each+"枚";
- return '<main class="narrow fade"><section class="hero panel"><h1>12枚のヒント。<br><span>うち2枚は偽物。</span></h1><p class="muted">誰も正解を知りません。手掛かりを持ち寄り、制限時間内に4桁の金庫を開けよう。</p><div class="vault-face">'+Array.from({length:4},()=>'<span class="vault-digit">?</span>').join("")+'<span class="safe-dot"></span></div><div class="numbers"><div><b>12</b><span>手掛かり</span></div><div><b>02</b><span>偽情報</span></div><div><b>03</b><span>解錠チャンス</span></div></div></section><section class="settings panel"><h2>ゲーム設定</h2><div class="setting mode-setting"><span class="setting-label">遊び方</span><div class="segmented"><button data-act="mode" data-mode="multi" class="'+(settings.mode==="multi"?"selected":"")+'">複数スマホ</button><button data-act="mode" data-mode="single" class="'+(settings.mode==="single"?"selected":"")+'">1台回し</button></div></div><div class="setting"><span class="setting-label">人数</span><div class="stepper"><button data-act="players" data-delta="-1" aria-label="人数を減らす" '+(p===3?"disabled":"")+'>−</button><strong>'+p+'</strong><button data-act="players" data-delta="1" aria-label="人数を増やす" '+(p===8?"disabled":"")+'>＋</button></div></div><div class="setting"><span class="setting-label">制限時間</span><div class="segmented">'+[3,5,7].map(m=>'<button data-act="minutes" data-min="'+m+'" class="'+(m===settings.minutes?"selected":"")+'">'+m+'分</button>').join("")+'</div></div><div class="distribution">ヒント配布：'+distribution+'</div></section><button class="main-btn" data-act="start">'+(settings.mode==="multi"?"QRコードで部屋を作る":"協力ミッションを開始")+'</button><section class="how panel"><h3>遊び方</h3><div class="how-row"><b>1</b><span>各自のスマホで招待QRを読み、番号ごとにヒントを確認。1台回しでも遊べます。</span></div><div class="how-row"><b>2</b><span>全員で話し合い、2枚の偽情報を見抜く。数字は0〜9、同じ数字は使われません。</span></div><div class="how-row"><b>3</b><span>正しい10枚を満たす暗号を3回以内に入力。金庫が開けば全員勝利！</span></div></section></main>'
+function authInput(){
+ return '<div class="entry">'+Array.from({length:3},(_,i)=>'<span class="digit-box '+(i===entry.length?"active ":"")+(i>=entry.length?"empty":"")+'">'+(entry[i]??"—")+'</span>').join("")+'</div><div class="keypad">'+[1,2,3,4,5,6,7,8,9].map(d=>'<button class="key" data-act="digit" data-d="'+d+'" '+(entry.length===3?"disabled":"")+'>'+d+'</button>').join("")+'<button class="key small" data-act="clear">消去</button><button class="key" data-act="digit" data-d="0" '+(entry.length===3?"disabled":"")+'>0</button><button class="key small" data-act="undo" aria-label="一桁戻す">⌫</button></div>'
 }
-function loadingHTML(){return '<main class="narrow"><section class="panel loading"><div class="spinner" aria-hidden="true"></div><h2>暗号を生成中…</h2><p class="muted">正解が1つだけの問題を探しています。</p></section></main>'}
-function progressHTML(){return '<div class="pass-progress" style="--people:'+G.players+'">'+G.hands.map((_,i)=>'<i class="'+(i<G.who?"done":i===G.who?"now":"")+'"></i>').join("")+'</div>'}
-function passHTML(){
- return '<main class="narrow"><section class="pass panel fade"><div class="person-mark" aria-hidden="true">'+(G.who+1)+'</div><h2>'+label(G.who)+'の番です</h2><p class="muted">次の人にスマホを渡してください。自分のヒントが本当か嘘かは誰にも分かりません。</p>'+progressHTML()+'<span class="caption">'+(G.who+1)+' / '+G.players+' 人目</span><button class="main-btn" data-act="reveal">ヒントを確認する</button></section></main>'
+function routeInput(){
+ const last=entry.at(-1)??4,steps=[4,...entry],num=i=>{const v=steps.lastIndexOf(i);return v>0?v:i===4?"開始":"·"};
+ return '<p class="muted">中央から隣り合うマスへ3回移動します。移動は上下左右のみ。</p><div class="route-grid">'+Array.from({length:9},(_,i)=>{const next=entry.length<3&&DIRS.some((_,d)=>cellMove(last,d)===i);return '<button class="route-cell '+(last===i?"current ":steps.includes(i)?"visited ":"")+(next?"next":"")+'" data-act="cell" data-cell="'+i+'" '+(!next?"disabled":"")+'>'+num(i)+'</button>'}).join("")+'</div><div class="route-step"><b class="caption">移動</b>'+Array.from({length:3},(_,j)=>{let d=entry[j]===undefined?null:DIRS.findIndex((_,i)=>cellMove(j?entry[j-1]:4,i)===entry[j]);return '<span>'+(d===null?"—":DIRS[d])+'</span>'}).join("")+'</div><div class="two"><button class="secondary" data-act="clear">最初に戻す</button><button class="secondary" data-act="undo" '+(!entry.length?"disabled":"")+'>1手戻す</button></div>'
 }
-function privateHTML(){
- const hand=G.hands[G.who];
- return '<main class="narrow fade"><section class="panel"><div class="private-head"><h2>'+label(G.who)+'の手掛かり</h2><span class="caption">'+hand.length+'枚</span></div><p class="muted" style="margin:6px 0 14px">正しいかどうかは不明です。後で全員に伝えてください。</p><div class="private-cards">'+hand.map(c=>'<article class="private-card"><span class="clue-num">'+pad(c.no)+'</span><p>'+c.text+'</p></article>').join("")+'</div><p class="rules-note" style="margin-top:12px">全体で偽情報はちょうど2枚。誰かが故意に嘘をつく役職はありません。</p></section><button class="main-btn" data-act="'+(phase==="host-private"?"host-confirm":"next")+'">確認完了・画面を隠す</button></main>'
+function wireInput(){
+ return '<p class="muted">配線1〜4をONまたはOFFに設定します。未設定のまま確定はできません。</p><div class="switch-list">'+current().panel.wires.map((c,i)=>'<div class="wire"><span class="wire-label"><span class="color-dot" style="background:'+COLORS[c][1]+'"></span>'+pad(i+1)+' '+colLabel(c)+'</span><div class="wire-btns"><button class="wire-btn '+(entry[i]===1?"on":"")+'" data-act="wire" data-i="'+i+'" data-v="1">ON</button><button class="wire-btn '+(entry[i]===0?"off":"")+'" data-act="wire" data-i="'+i+'" data-v="0">OFF</button></div></div>').join("")+'</div>'
 }
-function readyHTML(){
- return '<main class="narrow fade"><section class="start-ready panel"><div class="person-mark" aria-hidden="true">✓</div><h2>全員のヒント確認完了</h2><p class="muted">全員で口頭でヒントを共有してください。忘れた場合は、自分のヒントだけ見直せます。全員分の一覧はゲーム終了後に公開します。</p><p class="rules-note">偽情報はちょうど2枚。正しい10枚をすべて満たす4桁の暗号を探してください。0から始まってもOK、数字は重複しません。</p><button class="main-btn" data-act="discuss">'+G.minutes+'分の議論を開始</button></section></main>'
+function complete(){const s=current();return s.type==="auth"?entry.length===3:s.type==="route"?entry.length===3:entry.every(x=>x!==null)}
+function operationHTML(){
+ const s=current(),description=s.type==="auth"?"資料担当から①②③の数字と順序を聞いて入力。":s.type==="route"?"資料担当の指令に従って経路を設定。":"資料担当の指令に従って、4つの配線を設定。";
+ return '<section class="operation panel"><div class="op-header"><h2>操作パネル</h2><span class="caption">P1専用</span></div><p class="muted">'+description+'</p>'+(s.type==="auth"?authInput():s.type==="route"?routeInput():wireInput())+'<button class="primary" data-act="submit" '+(!complete()?"disabled":"")+'>ロック解除</button><p class="feedback" role="status">'+esc(feedback)+'</p></section>'
 }
-function leftTime(){return G?Math.max(0,G.paused!==null?G.paused:G.deadline-Date.now()):0}
-function timerHTML(){
- const left=leftTime(),urgent=left<=60000,pct=Math.max(0,Math.min(100,left/(G.minutes*60000)*100));
- return '<section class="control-panel panel"><div class="timer-line"><div class="timer-wrap"><div class="timer-label">残り時間</div><div id="timer" class="timer '+(urgent?"urgent":"")+'">'+fmt(left)+'</div></div><div class="status-pair"><div><b>02</b><span>偽情報</span></div><div><b>'+String(LIMIT-G.guesses.length).padStart(2,"0")+'</b><span>残り挑戦</span></div></div></div><div class="timebar"><i id="timefill" class="'+(urgent?"urgent":"")+'" style="width:'+pct+'%"></i></div><div class="control-buttons"><button class="'+(phase==="guess"?"alt-btn":"main-btn")+'" data-act="'+(phase==="guess"?"board":"guess")+'">'+(phase==="guess"?"議論へ戻る":"暗号を入力する")+'</button><button class="ghost" data-act="pause">一時停止</button></div></section>'
-}
-function clueHTML(c){const s=G.marked.has(c.no);return '<button class="clue-btn '+(s?"suspect":"")+'" data-act="mark" data-no="'+c.no+'" aria-pressed="'+s+'"><span class="clue-num">'+pad(c.no)+'</span><span class="clue-text">'+c.text+'</span><span class="suspect-icon" aria-hidden="true">'+(s?"!":"?")+'</span></button>'}
-function boardHTML(){
- const multi=G.mode==="multi";
- const marked=[...G.marked].sort((a,b)=>a-b);
- return '<section class="board-col evidence-panel panel"><div class="evidence-header"><h2>口頭でヒントを共有</h2></div><p class="muted">全員が持っている情報を話し合ってください。全ヒントを一覧で確認できるのはゲーム終了後だけです。</p><div class="rules-note">偽情報はちょうど2枚。4桁の数字は重複しません。位置は左から数えます。</div><h3>自分のヒントを見直す</h3><p class="evidence-tips">'+(multi?"代表者は自分のヒントを確認できます。他のプレイヤーは各自の端末で見直してください。":"必要な人にスマホを渡して、その人のヒントだけ確認してください。")+'</p>'+(multi?'<button class="alt-btn" data-act="review-seat" data-who="0">代表者（プレイヤー1）のヒント</button>':'<div class="seat-grid">'+G.hands.map((h,i)=>'<button class="seat" data-act="review-seat" data-who="'+i+'"><b>'+pad(i+1)+'</b><span>'+label(i)+'</span></button>').join("")+'</div>')+(!multi&&marked.length?'<p class="caption">疑いメモ（番号のみ）：'+marked.map(pad).join("、")+'</p>':"")+'</section>'
-}
-function reviewTimeHTML(){
- const left=leftTime();
- return '<div class="review-clock"><span class="caption">残り時間</span><b id="timer" class="timer '+(left<=60000?"urgent":"")+'">'+fmt(left)+'</b></div>'
-}
-function reviewPassHTML(){
- return '<main class="narrow fade"><section class="pass panel">'+reviewTimeHTML()+'<div class="person-mark" aria-hidden="true">'+(G.reviewWho+1)+'</div><h2>'+label(G.reviewWho)+'に渡してください</h2><p class="muted">本人だけがヒントを確認してください。見直し中も残り時間は進みます。</p><button class="main-btn" data-act="review-open">ヒントを表示する</button><button class="alt-btn" data-act="review-close">戻る</button></section></main>'
-}
-function reviewHintHTML(){
- const cards=G.hands[G.reviewWho];
- return '<main class="narrow fade"><section class="panel">'+reviewTimeHTML()+'<div class="private-head"><h2>'+label(G.reviewWho)+'の手掛かり</h2><span class="caption">'+cards.length+'枚</span></div><p class="muted" style="margin:6px 0 14px">怪しいヒントはタップして印を付けられます。正誤はまだ表示されません。</p><div class="private-cards">'+cards.map(clueHTML).join("")+'</div></section><button class="main-btn" data-act="review-close">確認完了・画面を隠して戻る</button></main>'
-}
-function digitKey(n){return '<button class="key" data-act="digit" data-d="'+n+'" '+(G.entry.length===4||G.entry.includes(String(n))?"disabled":"")+'>'+n+'</button>'}
-function guessHTML(){
- const duplicate=G.guesses.includes(G.entry);
- return '<section class="guess-panel panel fade"><div class="guess-head"><h2>金庫に暗号を入力</h2><span class="caption">残り '+(LIMIT-G.guesses.length)+'回</span></div><div class="entry" aria-label="入力中の暗号">'+Array.from({length:4},(_,i)=>'<span class="digit-box '+(i<G.entry.length?"filled":i===G.entry.length?"empty next":"empty")+'">'+(G.entry[i]||"")+'</span>').join("")+'</div><div class="keypad">'+[1,2,3,4,5,6,7,8,9].map(digitKey).join("")+'<button class="key action" data-act="clear" '+(!G.entry?"disabled":"")+'>全消去</button>'+digitKey(0)+'<button class="key action" data-act="delete" aria-label="1桁消す" '+(!G.entry?"disabled":"")+'>⌫　消す</button></div><button class="main-btn" data-act="attempt" '+(G.entry.length!==4||duplicate?"disabled":"")+'>'+(duplicate?"試した暗号です":"この暗号で解錠")+'</button><p class="guess-msg" role="status">'+esc(G.feedback)+'</p>'+(G.guesses.length?'<div class="past-guesses"><small class="caption">失敗した暗号</small>'+G.guesses.map(s=>'<span>'+s+'</span>').join("")+'</div>':"")+'<p class="caption">金庫は正解か不正解だけを返します。残りの挑戦回数を大切に。</p></section>'
-}
-function activeHTML(){
- return '<main class="wide">'+timerHTML()+(phase==="guess"?guessHTML():"")+boardHTML()+'</main>'
-}
-function pauseHTML(){return '<main class="narrow"><section class="pause-screen panel fade"><h2>一時停止中</h2><div class="timer">'+fmt(leftTime())+'</div><p class="muted">再開すると残り時間のカウントダウンが戻ります。</p><button class="main-btn" data-act="resume">議論を再開</button></section></main>'}
-function truthCard(c,truth){
- return '<div class="truth-card '+(truth?"true":"")+'"><span class="clue-num">'+pad(c.no)+'</span><div class="truth-content"><div class="tag">'+(truth?"真実":"偽情報")+' · '+label(c.who)+(G.marked.has(c.no)?" · 疑いマークあり":"")+'</div><p>'+c.text+'</p>'+(!truth?'<div class="actual">実際は：'+c.actual(G.puzzle.code)+'</div>':"")+'</div></div>'
-}
+function activeHTML(){return '<main class="control"><div class="operator-side">'+statusHTML()+stageHTML()+'</div><div class="input-side">'+operationHTML()+'<p class="note">操作画面を資料担当に見せず、言葉で情報を交換してください。1ロック解除するたびに担当と表示が更新されます。</p></div></main>'}
+function pauseHTML(){return '<main class="narrow"><section class="panel center"><h2>一時停止</h2><div class="timer">'+fmt(leftTime())+'</div><p class="muted">再開すると操作画面に戻ります。</p><button class="primary" data-act="resume">ミッション再開</button></section></main>'}
 function resultHTML(){
- const won=G.result==="opened",cards=G.hands.flat().sort((a,b)=>a.no-b.no),fakes=cards.filter(c=>!c.check(G.puzzle.code)),truth=cards.filter(c=>c.check(G.puzzle.code)),markedCorrect=fakes.filter(c=>G.marked.has(c.no)).length;
- const message=won?"全員で真実を見抜き、金庫を開けました！":G.result==="time"?"制限時間内に金庫を解錠できませんでした。":"3回の挑戦を使い切りました。";
- return '<main class="narrow fade"><section class="result-head panel '+(won?"":"fail")+'"><h1>'+(won?"金庫解錠成功！":"ミッション失敗")+'</h1><p class="muted">'+message+'</p><div class="caption" style="margin-top:13px">正解の暗号</div><div class="answer">'+G.puzzle.code.a.map(x=>'<b>'+x+'</b>').join("")+'</div><p class="muted">経過時間 '+stamp(G.minutes*60000-G.remainingAtEnd)+'　／　挑戦 '+G.guesses.length+' / '+LIMIT+'回</p></section><section class="truth-panel panel"><h2>偽情報の正体（2枚）</h2>'+(G.mode==="single"?'<p class="muted">疑いマークで見抜いた偽情報：'+markedCorrect+' / 2枚</p>':"")+fakes.map(c=>truthCard(c,false)).join("")+'<details><summary>正しかった10枚のヒントを見る</summary><div class="truth-list">'+truth.map(c=>truthCard(c,true)).join("")+'</div></details></section><button class="main-btn" data-act="start">同じ設定でもう一度遊ぶ</button><button class="alt-btn" data-act="menu">設定に戻る</button></main>'
+ const won=result==="won",elapsed=room.minutes*60000-remainingEnd;
+ return '<main class="narrow fade"><section class="result panel '+(won?"":"fail")+'"><h1>'+(won?"金庫解錠成功！":"ミッション失敗")+'</h1><p class="muted">'+(won?"6つのロックをすべて解除しました。":result==="time"?"制限時間が終了しました。":"3回の操作ミスで金庫が封鎖されました。")+'</p><div class="result-stats"><div><strong>'+stageIndex+'/6</strong><span>解除済み</span></div><div><strong>'+faults+'</strong><span>操作ミス</span></div><div><strong>'+duration(elapsed)+'</strong><span>経過時間</span></div></div></section><section class="panel debrief"><h2>解除結果</h2>'+mission.map((s,i)=>'<div class="debrief-row"><span>'+pad(s.no)+'　'+TYPES[s.type]+'</span><strong>'+(i<stageIndex?"解除済み":"未解除")+'</strong></div>').join("")+'</section><button class="primary" data-act="start">同じ設定でもう一度</button><button class="secondary" data-act="menu">設定に戻る</button></main>'
 }
-function modalHTML(){
- if(!modal)return "";
- return '<div class="modal-bg"><section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title">'+(modal==="exit"?'<h2 id="dialog-title">ゲームを終了しますか？</h2><p>今回の手掛かりと進行状況が消えます。</p><div class="two-actions"><button class="alt-btn" data-act="cancel">続ける</button><button class="main-btn danger" data-act="exit">終了する</button></div>':'<h2 id="dialog-title">この暗号で挑戦しますか？</h2><div class="modal-code">'+G.entry+'</div><p>挑戦回数を1回消費します。残り '+(LIMIT-G.guesses.length)+'回。</p><div class="two-actions"><button class="alt-btn" data-act="cancel">戻る</button><button class="main-btn" data-act="confirm">解錠する</button></div>')+'</section></div>'
-}
+function invalidHTML(){return '<main class="narrow"><section class="panel center"><h2>招待リンクが無効です</h2><p class="muted">代表者が作った新しいQRコードを読み取ってください。</p><button class="primary" data-act="menu">ホームへ</button></section></main>'}
+function modalHTML(){return modal?'<div class="modal-shade"><section class="modal" role="alertdialog" aria-modal="true"><h2>ホームへ戻りますか？</h2><p class="muted">現在の進行状況は失われます。</p><div class="two"><button class="secondary" data-act="cancel">続ける</button><button class="primary danger" data-act="exit">終了する</button></div></section></div>':""}
 function render(){
- const view=phase==="menu"?menuHTML():phase==="loading"?loadingHTML():phase==="lobby"?inviteHTML():phase==="join"?joinHTML():phase==="join-hint"?joinHintHTML():phase==="join-error"?errorRoomHTML():phase==="pass"?passHTML():phase==="private"||phase==="host-private"?privateHTML():phase==="ready"?readyHTML():phase==="review-pass"?reviewPassHTML():phase==="review-hint"?reviewHintHTML():phase==="paused"?pauseHTML():phase==="result"?resultHTML():activeHTML();
- app.innerHTML=header()+view+modalHTML();
- if(phase==="lobby")try{drawRoomQR(document.getElementById("roomQR"),roomURL(G.room))}catch(e){const canvas=document.getElementById("roomQR"),err=document.getElementById("qrError");if(canvas)canvas.hidden=true;if(err)err.hidden=false}
+ const content=phase==="menu"?menuHTML():phase==="lobby"?lobbyHTML():phase==="join"?joinHTML():phase==="manual-hub"?manualHub():phase==="manual"?manualHTML():phase==="active"?activeHTML():phase==="paused"?pauseHTML():phase==="result"?resultHTML():invalidHTML();
+ app.innerHTML=header()+content+modalHTML();
+ if(phase==="lobby"){
+  try{drawRoomQR($("qr"),roomURL(room))}catch(e){const c=$("qr");if(c)c.hidden=true;const status=$("copyStatus");if(status)status.textContent="QRを生成できません。参加リンクを利用してください。"}
+ }
 }
-function scrollTop(){window.scrollTo({top:0,behavior:"auto"})}
-function show(s){phase=s;render();scrollTop()}
+function show(p){phase=p;render();window.scrollTo({top:0,behavior:"auto"})}
+function resetInput(){const s=current();entry=s.type==="auth"?"":s.type==="route"?[]:Array(4).fill(null)}
 function start(){
- const id=++generation;modal=null;G=null;show("loading");
- setTimeout(()=>{
-  if(id!==generation)return;
-  if(settings.mode==="multi"){
-   const room={seed:roomSeed(),players:settings.players,minutes:settings.minutes};
-   const {puzzle,hands}=sameRoom(room);
-   G=buildState(puzzle,hands,room.players,room.minutes,"multi",room);
-   show("lobby");
-  }else{
-   const puzzle=generate(),hands=deal(puzzle,settings.players);
-   G=buildState(puzzle,hands,settings.players,settings.minutes,"single");
-   show("pass");
-  }
- },30)
+ generation++;modal=false;room={seed:seedHex(),players:settings.players,minutes:settings.minutes};mission=makeMission(room);
+ stageIndex=0;faults=0;feedback="";result=null;paused=null;deadline=0;
+ show("lobby")
 }
-function leave(){generation++;G=null;modal=null;clearRoomHash();show("menu")}
-function finish(result){
- if(!G||phase==="result")return;
- G.remainingAtEnd=leftTime();G.result=result;G.entry="";modal=null;show("result")
+function begin(){
+ stageIndex=0;faults=0;deadline=Date.now()+room.minutes*60000;paused=null;feedback="";resetInput();show("active")
 }
-function checkClock(){
- if(!G||!["board","guess","review-pass","review-hint"].includes(phase))return false;
- const left=leftTime();
- if(left<=0){finish("time");return false}
- const el=document.getElementById("timer"),bar=document.getElementById("timefill");
- if(el){el.textContent=fmt(left);el.classList.toggle("urgent",left<=60000)}
- if(bar){bar.style.width=100*left/(G.minutes*60000)+"%";bar.classList.toggle("urgent",left<=60000)}
+function finish(reason){remainingEnd=leftTime();result=reason;modal=false;show("result")}
+function tick(){
+ if(phase!=="active")return false;const n=leftTime();
+ if(n<=0){finish("time");return false}
+ const tm=$("timer"),bar=$("timefill");
+ if(tm){tm.textContent=fmt(n);tm.classList.toggle("urgent",n<=60000)}
+ if(bar){bar.style.width=100*n/(room.minutes*60000)+"%";bar.classList.toggle("urgent",n<=60000)}
  return true
 }
-function append(d){if(phase!=="guess"||!G||modal||G.entry.length===4||G.entry.includes(d)||!DIGITS.includes(d))return;G.entry+=d;G.feedback="";render()}
-function attempt(){
- if(!G||phase!=="guess"||G.entry.length!==4||new Set(G.entry).size!==4||G.guesses.includes(G.entry))return;
- if(!checkClock())return;
- modal="attempt";render()
+function matches(s,value){return s.type==="auth"?value===s.answer:Array.isArray(value)&&value.length===s.answer.length&&value.every((v,i)=>v===s.answer[i])}
+function submit(){
+ if(phase!=="active"||modal||!tick()||!complete())return;
+ if(matches(current(),entry)){
+  stageIndex++;if(stageIndex===LOCKS){finish("won");return}
+  feedback="";resetInput();show("active")
+ }else{
+  faults++;if(faults>=MAX_FAULTS){finish("faults");return}
+  feedback="解除失敗！指示をもう一度確認してください。";resetInput();render()
+ }
 }
-function confirmGuess(){
- if(modal!=="attempt"||!G||phase!=="guess")return;
- if(!checkClock())return;
- modal=null;
- if(G.entry.length!==4||G.guesses.includes(G.entry))return;
- G.guesses.push(G.entry);
- if(G.entry===G.puzzle.code.code){finish("opened");return}
- G.entry="";
- if(G.guesses.length===LIMIT){finish("attempts");return}
- G.feedback="金庫は開かなかった！ 残り "+(LIMIT-G.guesses.length)+"回。";
- render()
+function leave(){generation++;modal=false;room=mission=null;selectedSeat=manualStage=null;paused=null;result=null;if(typeof location!=="undefined"&&location.hash&&typeof history!=="undefined")history.replaceState(null,"",location.pathname+location.search);show("menu")}
+function openInvite(hash){
+ const r=validRoom(hash);
+ if(!r){show("invalid");return}
+ room=r;mission=makeMission(r);selectedSeat=null;manualStage=null;modal=false;show("join")
 }
-function pause(){
- if(!checkClock())return;
- G.previousPhase=phase;G.paused=leftTime();modal=null;show("paused")
-}
-function resume(){
- if(!G||phase!=="paused")return;
- G.deadline=Date.now()+G.paused;G.paused=null;show(G.previousPhase)
+async function shareInvite(share){
+ const url=roomURL(room),status=$("copyStatus");
+ try{
+  if(share&&navigator.share){await navigator.share({title:"通信金庫に参加",text:"自分の資料担当番号を選んで参加",url});return}
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url);if(status)status.textContent="参加リンクをコピーしました。";return}
+ }catch(e){if(e?.name==="AbortError")return}
+ const input=$("invite");if(input){input.closest("details").open=true;input.focus();input.select();input.setSelectionRange(0,input.value.length)}
+ let ok=false;try{ok=document.execCommand("copy")}catch{}
+ if(status)status.textContent=ok?"参加リンクをコピーしました。":"参加リンクを長押ししてコピーしてください。"
 }
 app.addEventListener("click",e=>{
- const b=e.target.closest("button[data-act]");if(!b||b.disabled)return;
- const a=b.dataset.act;
- if(modal&&!["cancel","exit","confirm"].includes(a))return;
- if(a==="home"){if(phase==="result"){leave();return}modal="exit";render();return}
- if(a==="cancel"){modal=null;render();return}
- if(a==="exit"||a==="menu"){leave();return}
- if(a==="mode"&&phase==="menu"){if(["multi","single"].includes(b.dataset.mode))settings.mode=b.dataset.mode;render();return}
- if(a==="players"&&phase==="menu"){settings.players=Math.max(3,Math.min(8,settings.players+Number(b.dataset.delta)));render();return}
- if(a==="minutes"&&phase==="menu"){const m=Number(b.dataset.min);if([3,5,7].includes(m))settings.minutes=m;render();return}
- if(a==="start"&&["menu","result"].includes(phase)){start();return}
- if(!G)return;
- if((a==="copy"||a==="share")&&phase==="lobby")inviteAction(a==="share");
- else if(a==="host-hint"&&phase==="lobby"){G.who=0;show("host-private")}
- else if(a==="host-confirm"&&phase==="host-private"){G.hostReady=true;show("lobby")}
- else if(a==="host-ready"&&phase==="lobby"&&G.hostReady)show("ready");
- else if(a==="join-seat"&&phase==="join"){
-  const who=Number(b.dataset.who);if(who>=1&&who<G.players){G.who=who;G.partHidden=false;show("join-hint")}
+ const b=e.target.closest("button[data-act]");if(!b||b.disabled)return;const act=b.dataset.act;
+ if(modal&&!["cancel","exit"].includes(act))return;
+ if(act==="home"){if(["result","invalid"].includes(phase)){leave();return}modal=true;render();return}
+ if(act==="cancel"){modal=false;render();return}
+ if(act==="exit"||act==="menu"){leave();return}
+ if(act==="players"&&phase==="menu"){settings.players=Math.max(3,Math.min(8,settings.players+Number(b.dataset.delta)));render();return}
+ if(act==="minutes"&&phase==="menu"){const n=Number(b.dataset.value);if([5,7,10].includes(n))settings.minutes=n;render();return}
+ if(act==="start"&&["menu","result"].includes(phase)){start();return}
+ if(["copy","share"].includes(act)&&phase==="lobby"){shareInvite(act==="share");return}
+ if(act==="begin"&&phase==="lobby"){begin();return}
+ if(act==="seat"&&phase==="join"){const seat=Number(b.dataset.seat);if(seat>=1&&seat<room.players){selectedSeat=seat;show("manual-hub")}return}
+ if(act==="manual"&&phase==="manual-hub"){const i=Number(b.dataset.stage);if(mission[i]?.owners.includes(selectedSeat)){manualStage=i;show("manual")}return}
+ if(act==="back-seats"&&phase==="manual-hub"){selectedSeat=null;show("join");return}
+ if(act==="manual-back"&&phase==="manual"){manualStage=null;show("manual-hub");return}
+ if(act==="resume"&&phase==="paused"){deadline=Date.now()+paused;paused=null;show("active");return}
+ if(phase!=="active"||!tick())return;
+ if(act==="pause"){paused=leftTime();show("paused");return}
+ const s=current();
+ if(act==="submit"){submit();return}
+ if(act==="clear"){resetInput();feedback="";render();return}
+ if(act==="undo"&&s.type!=="wire"){entry=s.type==="auth"?entry.slice(0,-1):entry.slice(0,-1);feedback="";render();return}
+ if(act==="digit"&&s.type==="auth"&&entry.length<3&&/^[0-9]$/.test(b.dataset.d)){entry+=b.dataset.d;feedback="";render();return}
+ if(act==="cell"&&s.type==="route"&&entry.length<3){
+  const v=Number(b.dataset.cell),last=entry.at(-1)??4;
+  if(Number.isInteger(v)&&DIRS.some((_,d)=>cellMove(last,d)===v)){entry.push(v);feedback="";render()}return
  }
- else if(a==="part-hide"&&phase==="join-hint"){G.partHidden=true;render()}
- else if(a==="part-show"&&phase==="join-hint"){G.partHidden=false;render()}
- else if(a==="join-back"&&phase==="join-hint")show("join");
- else if(a==="reveal"&&phase==="pass")show("private");
- else if(a==="next"&&phase==="private"){if(G.who+1===G.players)show("ready");else{G.who++;show("pass")}}
- else if(a==="discuss"&&phase==="ready"){G.deadline=Date.now()+G.minutes*60000;show("board")}
- else if(a==="review-seat"&&["board","guess"].includes(phase)){
-  if(!checkClock())return;
-  const who=Number(b.dataset.who);
-  if(!Number.isInteger(who)||who<0||who>=G.players||(G.mode==="multi"&&who!==0))return;
-  G.reviewWho=who;G.reviewReturn=phase;show("review-pass");
+ if(act==="wire"&&s.type==="wire"){
+  const i=Number(b.dataset.i),v=Number(b.dataset.v);
+  if(Number.isInteger(i)&&i>=0&&i<4&&(v===0||v===1)){entry[i]=v;feedback="";render()}return
  }
- else if(a==="review-open"&&phase==="review-pass"&&checkClock())show("review-hint");
- else if(a==="review-close"&&["review-pass","review-hint"].includes(phase)&&checkClock())show(G.reviewReturn);
- else if(a==="mark"&&phase==="review-hint"){
-  if(!checkClock())return;
-  const no=Number(b.dataset.no);
-  if(!G.hands[G.reviewWho].some(c=>c.no===no))return;
-  if(G.marked.has(no))G.marked.delete(no);else G.marked.add(no);
-  const marked=G.marked.has(no);b.classList.toggle("suspect",marked);b.setAttribute("aria-pressed",String(marked));b.querySelector(".suspect-icon").textContent=marked?"!":"?";
- }
- else if(a==="guess"&&phase==="board"&&checkClock())show("guess");
- else if(a==="board"&&phase==="guess"&&checkClock())show("board");
- else if(a==="digit")append(b.dataset.d);
- else if(a==="clear"&&phase==="guess"){G.entry="";G.feedback="";render()}
- else if(a==="delete"&&phase==="guess"){G.entry=G.entry.slice(0,-1);G.feedback="";render()}
- else if(a==="attempt")attempt();
- else if(a==="confirm")confirmGuess();
- else if(a==="pause")pause();
- else if(a==="resume")resume();
 });
 document.addEventListener("keydown",e=>{
- if(modal){if(e.key==="Escape"){modal=null;render()}return}
- if(!G||phase!=="guess"||e.ctrlKey||e.metaKey||e.altKey)return;
- if(/^[0-9]$/.test(e.key)){e.preventDefault();append(e.key)}
- else if(e.key==="Backspace"){e.preventDefault();G.entry=G.entry.slice(0,-1);render()}
- else if(e.key==="Enter"&&e.target?.tagName!=="BUTTON"){e.preventDefault();attempt()}
+ if(modal){if(e.key==="Escape"){modal=false;render()}return}
+ if(phase!=="active"||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(current().type==="auth"&&/^[0-9]$/.test(e.key)&&entry.length<3){e.preventDefault();entry+=e.key;render()}
+ else if(current().type==="auth"&&e.key==="Backspace"){e.preventDefault();entry=entry.slice(0,-1);render()}
+ else if(e.key==="Enter"&&e.target?.tagName!=="BUTTON"){e.preventDefault();submit()}
 });
-setInterval(checkClock,200);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkClock()});
-window.addEventListener("beforeunload",e=>{if(!["menu","result","join","join-hint","join-error"].includes(phase)){e.preventDefault();e.returnValue=""}});
-if(typeof location!=="undefined"&&location.hash.startsWith("#room="))joinFromHash(location.hash);else render();
-window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#room="))joinFromHash(location.hash)});
+setInterval(tick,200);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+window.addEventListener("beforeunload",e=>{if(["lobby","active","paused"].includes(phase)){e.preventDefault();e.returnValue=""}});
+window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#link="))openInvite(location.hash)});
+if(typeof location!=="undefined"&&location.hash.startsWith("#link="))openInvite(location.hash);else if(typeof location!=="undefined"&&location.hash.startsWith("#room="))show("invalid");else render();
 })();
 </script>
 </body>
