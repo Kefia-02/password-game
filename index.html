@@ -15,7 +15,7 @@
 (()=>{
 "use strict";
 const COLORS=["赤","青","黄","緑"],SHAPES=["丸","三角","四角","星"],SYMBOLS=["●","▲","■","★"],WEIGHTS=["軽い","普通","重い","特重"],LETTERS="ABCDEF",SWITCHES="ABCDEFGH";
-const N=4,MAX_MISTAKES=3,VERSION=3;
+const N=4,MAX_MISTAKES=3,VERSION=4;
 const ROLES=["作戦担当","鑑識担当","監視担当","記録担当","解析担当","通信担当","調査担当","検証担当"];
 const STAGES=[
  {name:"金庫の鍵",goal:"すべての手がかりに当てはまる鍵カードを1枚探せ。",hint:"色・模様・番号・重さを確認。違うカードは×で消そう。"},
@@ -125,40 +125,64 @@ function buildPuzzle(r,stage,people){
  throw Error("Could not generate independent clues for "+stage+" / "+people);
 }
 function makeMission(seed,players){const r=rng(seed);return Array.from({length:N},(_,i)=>buildPuzzle(r,i,players))}
-function encodeIds(ids){return ids.map(id=>id.toString(36).padStart(2,"0")).join("")}
-function encodeCode(x){return x.reduce((n,d)=>n*6+d-1,0).toString(36).padStart(2,"0")}
-function decodeCode(s){let n=parseInt(s,36);if(!Number.isInteger(n)||n<0||n>=1296)return null;const v=[];for(let i=0;i<4;i++){v.unshift(n%6+1);n=Math.floor(n/6)}return v}
-function makeToken(game,seat){return "#deduct="+VERSION+"."+game.room+"."+game.players+"."+seat+"."+game.puzzles.map(p=>encodeIds(p.clues[seat-1])).join("")+"."+game.puzzles[3].board.map(encodeCode).join("")}
+// Every participant receives only their own clue IDs plus the four public boards.
+const TOKEN_ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+const BOARD_BITS=[8,10,8,11],CLUE_BITS=[5,7,10,6,6];
+const boardCount=(stage,players)=>stage===2?Math.max(12,players+4):Math.max(8,players+3);
+function makeToken(game,seat){
+ const bits=[];const push=(n,w)=>{if(!Number.isInteger(n)||n<0||n>=2**w)throw Error("Invalid invite field");for(let i=w-1;i>=0;i--)bits.push((n>>>i)&1)};
+ push(parseInt(game.room,16),24);push(game.players-3,3);push(seat-2,3);
+ game.puzzles.flatMap(p=>p.clues[seat-1]).forEach((n,i)=>push(n,CLUE_BITS[i]));
+ for(const p of game.puzzles){
+  if(p.board.length!==boardCount(p.stage,game.players))throw Error("Invalid board count");
+  for(const x of p.board){const ix=universes[p.stage].indexOf(x);push(ix,BOARD_BITS[p.stage])}
+ }
+ while(bits.length%6)bits.push(0);
+ let code="";for(let i=0;i<bits.length;i+=6){let n=0;for(let j=0;j<6;j++)n=n*2+bits[i+j];code+=TOKEN_ALPHABET[n]}
+ return "#d"+VERSION+"="+code
+}
 function parseToken(hash){
- const m=/^#deduct=3\.([0-9a-f]{6})\.([3-8])\.([2-8])\.([0-9a-z]{10})\.([0-9a-z]{16,22})$/i.exec(hash);
- if(!m)return null;
- const players=+m[2],seat=+m[3];if(seat>players||m[5].length!==2*Math.max(8,players+3))return null;
- const ids=m[4].match(/../g).map(x=>parseInt(x,36)),clues=[[ids[0]],[ids[1]],[ids[2]],[ids[3],ids[4]]],board=m[5].match(/../g).map(decodeCode);
- if(clues.some((c,i)=>c.some(id=>!pools[i][id]))||ids[3]===ids[4]||board.some(x=>!x)||new Set(board.map(x=>x.join(""))).size!==board.length)return null;
- return {room:m[1].toUpperCase(),players,seat,clues,finalBoard:board};
+ const m=/^#d4=([A-Za-z0-9_-]{60,80})$/.exec(hash);if(!m)return null;
+ const bits=[];for(const c of m[1]){const n=TOKEN_ALPHABET.indexOf(c);for(let j=5;j>=0;j--)bits.push((n>>>j)&1)}
+ let off=0;const take=w=>{if(off+w>bits.length)throw Error("Truncated invite");let n=0;for(let i=0;i<w;i++)n=n*2+bits[off++];return n};
+ try{
+  const room=take(24).toString(16).padStart(6,"0").toUpperCase(),players=take(3)+3,seat=take(3)+2;
+  if(players>8||seat>players)return null;
+  const ids=CLUE_BITS.map(take),clues=[[ids[0]],[ids[1]],[ids[2]],[ids[3],ids[4]]];
+  if(clues.some((c,i)=>c.some(id=>!pools[i][id]))||ids[3]===ids[4])return null;
+  const boards=universes.map((u,stage)=>{const count=boardCount(stage,players),indices=Array.from({length:count},()=>take(BOARD_BITS[stage]));if(indices.some(i=>i>=u.length)||new Set(indices).size!==count)throw Error("Invalid public board");return indices.map(i=>u[i])});
+  if(bits.length-off>5||bits.slice(off).some(Boolean))return null;
+  return {room,players,seat,clues,boards}
+ }catch{return null}
 }
 function makeResultToken(room,outcome,done,mistakes,seconds){return "#result=3."+room+"."+({win:"w",time:"t",faults:"f"}[outcome])+"."+done+"."+mistakes+"."+seconds}
 function parseResultToken(hash){const m=/^#result=3\.([0-9a-f]{6})\.([wtf])\.([0-4])\.([0-3])\.([0-9]{1,3})$/i.exec(hash);if(!m)return null;const result={room:m[1].toUpperCase(),outcome:{w:"win",t:"time",f:"faults"}[m[2].toLowerCase()],done:+m[3],mistakes:+m[4],seconds:+m[5]};if(result.seconds>900||(result.outcome==="win"&&(result.done!==4||result.mistakes===3))||(result.outcome!=="win"&&result.done===4)||(result.outcome==="time"&&(result.seconds!==0||result.mistakes===3))||(result.outcome==="faults"&&result.mistakes!==3))return null;return result}
 function qrMatrix(message){
  const bytes=Array.from(message,c=>c.charCodeAt(0));
- if(bytes.length>106||bytes.some(b=>b>127))throw Error("Invitation URL too long for QR");
- const size=37,capacity=108*8,bits=[];
+ if(bytes.length>134||bytes.some(b=>b>127))throw Error("Invitation URL too long for QR");
+ const size=41,capacity=136*8,bits=[];
  const push=(value,n)=>{for(let i=n-1;i>=0;i--)bits.push((value>>>i)&1)};
  push(4,4);push(bytes.length,8);for(const b of bytes)push(b,8);
  for(let n=Math.min(4,capacity-bits.length);n>0;n--)bits.push(0);
  while(bits.length%8)bits.push(0);
  const data=[];for(let i=0;i<bits.length;i+=8){let n=0;for(let j=0;j<8;j++)n=n*2+bits[i+j];data.push(n)}
- for(let i=0;data.length<108;i++)data.push(i%2?0x11:0xec);
+ for(let i=0;data.length<136;i++)data.push(i%2?0x11:0xec);
  const mul=(a,b)=>{let r=0;for(;b;b>>>=1){if(b&1)r^=a;a<<=1;if(a&0x100)a^=0x11d}return r};
  let poly=[1],power=1;
- for(let i=0;i<26;i++){
+ for(let i=0;i<18;i++){
   const next=Array(poly.length+1).fill(0);
   for(let j=0;j<poly.length;j++){next[j]^=poly[j];next[j+1]^=mul(poly[j],power)}
   poly=next;power=mul(power,2)
  }
- const block=data.concat(Array(26).fill(0));
- for(let i=0;i<data.length;i++){const factor=block[i];if(factor)for(let j=0;j<poly.length;j++)block[i+j]^=mul(poly[j],factor)}
- const words=data.concat(block.slice(data.length)),payload=[];
+ const blocks=[data.slice(0,68),data.slice(68,136)];
+ const ecs=blocks.map(d=>{
+  const block=d.concat(Array(18).fill(0));
+  for(let i=0;i<d.length;i++){const factor=block[i];if(factor)for(let j=0;j<poly.length;j++)block[i+j]^=mul(poly[j],factor)}
+  return block.slice(d.length)
+ });
+ const words=[],payload=[];
+ for(let i=0;i<68;i++)for(const d of blocks)words.push(d[i]);
+ for(let i=0;i<18;i++)for(const e of ecs)words.push(e[i]);
  for(const word of words)for(let i=7;i>=0;i--)payload.push((word>>>i)&1);
  const base=Array.from({length:size},()=>Array(size).fill(false));
  const reserved=Array.from({length:size},()=>Array(size).fill(false));
@@ -167,7 +191,7 @@ function qrMatrix(message){
  for(const [cx,cy] of [[3,3],[size-4,3],[3,size-4]]){
   for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const d=Math.max(Math.abs(x),Math.abs(y));set(cx+x,cy+y,d!==2&&d!==4)}
  }
- for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)set(30+x,30+y,Math.max(Math.abs(x),Math.abs(y))!==1);
+ for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)set(34+x,34+y,Math.max(Math.abs(x),Math.abs(y))!==1);
  function format(mask,put){
   let header=8|mask,rem=header;
   for(let i=0;i<10;i++)rem=(rem<<1)^(((rem>>>9)&1)*0x537);
@@ -233,7 +257,7 @@ function drawRoomQR(canvas,url){
  m.forEach((row,y)=>row.forEach((dark,x)=>{if(dark)ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale)}))
 }
 const PUBLIC="https://password-game.yoshi-shift.workers.dev/",app=document.getElementById("app"),$=id=>document.getElementById(id);
-let phase="menu",settings={players:4,minutes:7},game=null,participant=null,roleStage=0,inviteSeat=2,invited=new Set(),stage=0,stageDone=0,mistakes=0,deadline=0,paused=null,selected=-1,eliminated=new Set(),feedback="",dialog=null,outcome=null,practiceAnswer=-1,roleEliminated=new Set(),sharedResult=null;
+let phase="menu",settings={players:4,minutes:7},game=null,participant=null,roleStage=0,inviteSeat=2,invited=new Set(),stage=0,stageDone=0,mistakes=0,deadline=0,paused=null,selected=-1,eliminated=new Set(),feedback="",dialog=null,outcome=null,practiceAnswer=-1,roleEliminated=Array.from({length:N},()=>new Set()),sharedResult=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0"),fmt=ms=>{let s=Math.ceil(Math.max(0,ms)/1000);return pad(Math.floor(s/60))+":"+pad(s%60)},role=n=>"P"+n+" "+ROLES[n-1];
 const colors=["#ff9b9a","#91caff","#ffdb82","#99e7ae"];
@@ -244,16 +268,16 @@ function resultURL(){return baseURL()+makeResultToken(game.room,outcome,stageDon
 function rememberResult(hash){const data=parseResultToken(hash);if(!data)return;try{localStorage.setItem("linkvault.result."+data.room,JSON.stringify({hash,at:Date.now()}))}catch{}}
 function savedResult(room){try{const v=JSON.parse(localStorage.getItem("linkvault.result."+room));if(!v||Date.now()-v.at>86400000)return null;const data=parseResultToken(v.hash);return data&&data.room===room?data:null}catch{return null}}
 function roomID(){return randSeed().toString(16).padStart(8,"0").slice(0,6).toUpperCase()}
-function header(){return '<header class="top"><div class="brand"><div class="brand-icon">◇</div><div><b>LINK VAULT</b><small>通信金庫・協力謎解き編 v3</small></div></div>'+(!["menu","participant","participant-result","bad"].includes(phase)?btn("home","ホーム","ghost"):"")+'</header>'}
-function menu(){return '<main class="narrow"><section class="hero panel"><h1>全員の手がかりで、<br><em>金庫を解錠せよ。</em></h1><p>1人1枚の秘密の手がかり。会話して矛盾する候補を消し、正解を特定する協力謎解きゲーム。</p><div class="chips"><span class="chip">3〜8人</span><span class="chip">4つの謎</span><span class="chip">全員協力</span></div></section><section class="panel col"><h2>遊び方</h2><div class="steps"><div class="step"><b>1</b><span>代表者が部屋を作り、各参加者に専用QRを読み取ってもらう。</span></div><div class="step"><b>2</b><span>みんなが自分だけの手がかりを読み上げる。代表の画面の候補を見て推理する。</span></div><div class="step"><b>3</b><span>違う候補を消し、残った正解を代表者が確定。4問正解で成功！</span></div></div>'+btn("practice","30秒で遊び方を練習","primary")+'</section><section class="panel col"><div class="setting"><b>参加人数</b><div class="stepper">'+btn("players","−","ghost",'data-d="-1" '+(settings.players===3?"disabled":""))+'<strong>'+settings.players+'</strong>'+btn("players","＋","ghost",'data-d="1" '+(settings.players===8?"disabled":""))+'</div></div><div class="setting"><b>制限時間</b><div class="segments">'+[5,7,10,15].map(n=>btn("minutes",n+"分",settings.minutes===n?"on":"",'data-v="'+n+'"')).join("")+'</div></div><p class="fine">代表者1人も手がかりを持ちます。3回ミスすると終了。</p></section>'+btn("create","部屋を作る","primary")+'</main>'}
+function header(){return '<header class="top"><div class="brand"><div class="brand-icon">◇</div><div><b>LINK VAULT</b><small>通信金庫・協力謎解き編 v4</small></div></div>'+(!["menu","participant","participant-result","bad"].includes(phase)?btn("home","ホーム","ghost"):"")+'</header>'}
+function menu(){return '<main class="narrow"><section class="hero panel"><h1>全員の手がかりで、<br><em>金庫を解錠せよ。</em></h1><p>1人1枚の秘密の手がかり。会話して矛盾する候補を消し、正解を特定する協力謎解きゲーム。</p><div class="chips"><span class="chip">3〜8人</span><span class="chip">4つの謎</span><span class="chip">全員協力</span></div></section><section class="panel col"><h2>遊び方</h2><div class="steps"><div class="step"><b>1</b><span>代表者が部屋を作り、各参加者に専用QRを読み取ってもらう。</span></div><div class="step"><b>2</b><span>各自の画面で候補を絞り、手がかりと除外した理由を話し合う。</span></div><div class="step"><b>3</b><span>話し合って残った正解を代表者が確定。4問正解で成功！</span></div></div>'+btn("practice","30秒で遊び方を練習","primary")+'</section><section class="panel col"><div class="setting"><b>参加人数</b><div class="stepper">'+btn("players","−","ghost",'data-d="-1" '+(settings.players===3?"disabled":""))+'<strong>'+settings.players+'</strong>'+btn("players","＋","ghost",'data-d="1" '+(settings.players===8?"disabled":""))+'</div></div><div class="setting"><b>制限時間</b><div class="segments">'+[5,7,10,15].map(n=>btn("minutes",n+"分",settings.minutes===n?"on":"",'data-v="'+n+'"')).join("")+'</div></div><p class="fine">代表者1人も手がかりを持ちます。3回ミスすると終了。</p></section>'+btn("create","部屋を作る","primary")+'</main>'}
 const samples=[["赤","丸",2],["青","丸",2],["青","星",2],["青","丸",3]];
 function practice(){return '<main class="narrow"><section class="panel col"><h2>練習：正しい鍵はどれ？</h2><p class="muted">本番では以下の手がかりが別々のスマホに表示されます。</p><div class="speech">'+["青色である。","模様は丸である。","番号は偶数である。"].map((s,i)=>'<div class="clue"><span class="label">P'+(i+1)+'の手がかり</span><p>'+s+'</p></div>').join("")+'</div><h3>3つすべて当てはまる鍵を選ぼう</h3><div class="practiceboard">'+samples.map((x,i)=>btn("sample",'<span class="candidate-id">鍵 '+LETTERS[i]+'</span><b>'+x[0]+'・'+x[1]+'</b><span>番号 '+x[2]+'</span>',"sample "+(practiceAnswer===i&&i===1?"ok":""),'data-v="'+i+'"')).join("")+'</div>'+(practiceAnswer<0?"":'<p class="feedback '+(practiceAnswer===1?"ok":"")+'">'+(practiceAnswer===1?"正解！青・丸・偶数を満たすのは鍵Bだけです。":"惜しい！色・模様・番号をもう一度見比べてください。")+'</p>')+'</section>'+btn("back-menu",practiceAnswer===1?"練習完了 → 部屋設定へ":"練習を終了","primary")+'</main>'}
 function lobby(){return '<main class="narrow"><section class="panel col"><div class="row"><h2>それぞれの役割を配る</h2><span class="joinmeta">'+game.room+'</span></div><div class="intro">P1はあなた（操作担当）。P2以降の人に、番号ごとに別のQRを読み取ってもらってください。</div><div class="roles">'+Array.from({length:game.players-1},(_,i)=>{const s=i+2;return btn("invite","<strong>P"+s+"</strong><span>"+ROLES[s-1]+(invited.has(s)?" ✓":"")+"</span>","rolebutton "+(inviteSeat===s?"on ":"")+(invited.has(s)?"done":""),'data-v="'+s+'"')}).join("")+'</div><div class="qrbox"><div><h3>'+role(inviteSeat)+' 専用QR</h3><p class="fine">標準カメラで読み取ると、本人の資料だけ開きます。</p></div><canvas id="qr" aria-label="'+role(inviteSeat)+'の参加用QRコード"></canvas><div class="two" style="width:100%">'+btn("copy","リンクをコピー","secondary")+btn("invite-done",invited.has(inviteSeat)?"配布済み ✓":"配布済みにする","secondary")+'</div><span id="toast" class="toast" role="status"></span><details style="width:100%"><summary class="fine">参加リンクを表示</summary><input id="url" readonly value="'+esc(inviteURL(inviteSeat))+'" aria-label="参加リンク"></details></div></section><section class="panel col"><div class="row"><h3>参加準備</h3><span class="chip">'+invited.size+' / '+(game.players-1)+' 人配布済み</span></div><p class="muted">全員が自分の役割画面を開いたら開始してください。資料担当は代表が読み上げた問題番号をタップします。</p>'+btn("begin","全員の準備ができた → 開始","primary")+'<p class="fine">進行は代表者の端末で管理します。接続確認は自動では行われません。</p></section></main>'}
 function clueHTML(s,ids,n,own=false){const t=clueText(s,ids);return '<div class="clue '+(s===3?"final":"")+'"><span class="label">'+(own?"あなたの秘密の手がかり":role(n)+" の手がかり")+'</span>'+(s===3?'<span class="fine">次の2つのうち、どちらか片方だけが本当。</span>':'')+t.map((x,i)=>'<p>'+(s===3?(i+1)+". ":"")+esc(x)+'</p>').join("")+'</div>'}
 function participantHTML(){
- const p=participant,s=roleStage;
- const finalCandidates=s===3?'<section class="panel col"><div class="row"><h3>暗証番号の候補</h3><span class="chip">'+(p.finalBoard.length-roleEliminated.size)+'件</span></div><p class="fine">代表の画面と同じ候補です。自分の手がかりと矛盾する番号を除外して、みんなに伝えよう。除外はあなたの端末だけに反映されます。</p><div class="board">'+p.finalBoard.map((x,i)=>{const gone=roleEliminated.has(i);return '<article class="candidate '+(gone?"eliminated":"")+'"><div class="choose"><span class="candidate-id">暗号 '+String.fromCharCode(65+i)+'</span><span class="code">'+x.join("")+'</span></div>'+btn("role-eliminate",gone?"戻す":"× 除外","cross",'data-v="'+i+'"')+'</article>'}).join("")+'</div>'+btn("role-undo","除外をすべて戻す","ghost",roleEliminated.size?"":"disabled")+'</section>':"";
- return '<main class="narrow rolepage"><section class="hero panel"><div class="row"><span class="rolemark">あなた専用の資料</span><span class="joinmeta">'+p.room+'</span></div><h1>'+role(p.seat)+'</h1><p>代表から問題番号を聞いてタップ。自分の手がかりを声に出して、一緒に考えよう。</p><div class="chips"><span class="chip">'+p.players+'人で協力</span><span class="chip">役割固定</span></div></section><section class="panel col"><span class="label">代表が進めている問題</span><div class="stagebuttons">'+STAGES.map((v,i)=>btn("role-stage",(i+1)+"問目",s===i?"on":"",'data-v="'+i+'"')).join("")+'</div></section><section class="panel col rolespeech"><span class="label">第'+(s+1)+'問／'+STAGES[s].name+'</span>'+clueHTML(s,p.clues[s],p.seat,true)+'<p class="muted">'+(s===3?"どちらが本当かは自分にも分かりません。全員分の証言を合わせて考えてください。":"この手がかりだけでは正解は決まりません。ほかの人の手がかりと組み合わせてください。")+'</p></section>'+finalCandidates+'<p class="fine">このリンクはあなたの役割専用です。回答は代表者の画面で行います。終了後、代表者の結果共有QRを標準カメラで読むと、あなたの端末にも結果が表示されます。</p></main>'
+ const p=participant,s=roleStage,board=p.boards[s],goneSet=roleEliminated[s],puzzle={stage:s,board};
+ const candidates='<section class="panel col"><div class="row"><h3>'+["鍵の候補","経路の候補","回路の候補","暗証番号の候補"][s]+'</h3><span class="chip">'+(board.length-goneSet.size)+'件</span></div><p class="fine">代表の画面と同じ候補です。手がかりと矛盾する候補を除外し、その理由をみんなに伝えよう。除外は自分の端末だけに反映されます。</p><div class="board '+(s===1||s===2?"wide":"")+'">'+board.map((x,i)=>{const gone=goneSet.has(i);return '<article class="candidate '+(gone?"eliminated":"")+'"><div class="choose">'+candidateBody(puzzle,i)+'</div>'+btn("role-eliminate",gone?"戻す":"× 除外","cross",'data-v="'+i+'" aria-label="候補 '+String.fromCharCode(65+i)+(gone?" を戻す":" を除外する")+'"')+'</article>'}).join("")+'</div>'+btn("role-undo","除外をすべて戻す","ghost",goneSet.size?"":"disabled")+'</section>';
+ return '<main class="narrow rolepage"><section class="hero panel"><div class="row"><span class="rolemark">あなた専用の資料</span><span class="joinmeta">'+p.room+'</span></div><h1>'+role(p.seat)+'</h1><p>代表から問題番号を聞いてタップ。自分の画面で候補を絞り、手がかりと推理をみんなに伝えよう。</p><div class="chips"><span class="chip">'+p.players+'人で協力</span><span class="chip">役割固定</span></div></section><section class="panel col"><span class="label">代表が進めている問題</span><div class="stagebuttons">'+STAGES.map((v,i)=>btn("role-stage",(i+1)+"問目",s===i?"on":"",'data-v="'+i+'"')).join("")+'</div></section><section class="panel col rolespeech"><span class="label">第'+(s+1)+'問／'+STAGES[s].name+'</span>'+clueHTML(s,p.clues[s],p.seat,true)+'<p class="muted">'+(s===3?"どちらが本当かは自分にも分かりません。全員分の証言を合わせて考えてください。":"この手がかりだけでは正解は決まりません。ほかの人の手がかりと組み合わせてください。")+'</p></section>'+candidates+'<p class="fine">このリンクはあなたの役割専用です。回答は代表者の画面で行います。終了後、代表者の結果共有QRを標準カメラで読むと、あなたの端末にも結果が表示されます。</p></main>'
 }
 function participantResult(){
  const d=sharedResult,win=d.outcome==="win";
@@ -267,7 +291,7 @@ function candidateBody(p,i){const x=p.board[i];if(p.stage===0)return '<div class
 function candidateHTML(p,i){const gone=eliminated.has(i),sel=selected===i;return '<article class="candidate '+(gone?"eliminated ":"")+(sel?"selected":"")+'">'+btn("select",candidateBody(p,i),"choose",'data-v="'+i+'" aria-pressed="'+sel+'" '+(gone?"disabled":""))+btn("eliminate",gone?"戻す":"× 除外","cross",'data-v="'+i+'" aria-label="候補 '+String.fromCharCode(65+i)+(gone?" を戻す":" を除外する")+'"')+'</article>'}
 function remaining(){return Math.max(0,paused===null?deadline-Date.now():paused)}
 function current(){return game.puzzles[stage]}
-function active(){const p=current(),v=STAGES[stage],left=remaining();return '<main class="public"><section class="panel status"><div><span class="label">残り時間</span><div id="timer" class="time '+(left<=60000?"urgent":"")+'">'+fmt(left)+'</div></div><div><div class="progress">'+STAGES.map((_,i)=>'<span class="'+(i<stage?"done":i===stage?"active":"")+'">'+(i<stage?"✓":i+1)+'</span>').join("")+'</div><span class="fault">ミス '+mistakes+' / '+MAX_MISTAKES+'</span></div>'+btn("pause","一時停止","ghost")+'</section><div class="operator"><section class="panel task"><div class="row"><span class="chip">第'+(stage+1)+'問 / '+N+'</span><span class="label">P1 操作担当</span></div><h2>'+v.name+'</h2><p class="taskgoal">'+v.goal+'</p><p class="fine">'+v.hint+'</p>'+clueHTML(stage,p.clues[0],1,true)+'<div class="intro">全員に「第'+(stage+1)+'問の手がかりを教えて」と伝えてください。'+(stage===3?" 自分以外の人も2つの証言を持っています。":" 全員の手がかりは本当です。")+'</div></section>'+(feedback?'<div class="feedback" role="alert">'+esc(feedback)+'</div>':'')+'</div><section class="panel col"><div class="row"><h3>候補から正解を探す</h3><span class="chip">'+(p.board.length-eliminated.size)+'件</span></div><p class="fine">当てはまらない候補は×で除外。正解だと思う候補をタップしてください。</p><div class="board '+(stage===1||stage===2?"wide":"")+'">'+p.board.map((_,i)=>candidateHTML(p,i)).join("")+'</div>'+btn("undo-all","除外をすべて戻す","ghost",eliminated.size?"":"disabled")+'</section><section class="confirmbar"><div class="row"><span class="label">選択した候補</span><strong>'+ (selected<0?"未選択":"候補 "+String.fromCharCode(65+selected))+'</strong></div>'+btn("submit","この候補で解錠","primary",selected<0?"disabled":"")+'</section></main>'}
+function active(){const p=current(),v=STAGES[stage],left=remaining();return '<main class="public"><section class="panel status"><div><span class="label">残り時間</span><div id="timer" class="time '+(left<=60000?"urgent":"")+'">'+fmt(left)+'</div></div><div><div class="progress">'+STAGES.map((_,i)=>'<span class="'+(i<stage?"done":i===stage?"active":"")+'">'+(i<stage?"✓":i+1)+'</span>').join("")+'</div><span class="fault">ミス '+mistakes+' / '+MAX_MISTAKES+'</span></div>'+btn("pause","一時停止","ghost")+'</section><div class="operator"><section class="panel task"><div class="row"><span class="chip">第'+(stage+1)+'問 / '+N+'</span><span class="label">P1 操作担当</span></div><h2>'+v.name+'</h2><p class="taskgoal">'+v.goal+'</p><p class="fine">'+v.hint+'</p>'+clueHTML(stage,p.clues[0],1,true)+'<div class="intro">全員に「第'+(stage+1)+'問の手がかりを教えて」と伝えてください。'+(stage===3?" 自分以外の人も2つの証言を持っています。":" 全員の手がかりは本当です。")+'</div></section>'+(feedback?'<div class="feedback" role="alert">'+esc(feedback)+'</div>':'')+'</div><section class="panel col"><div class="row"><h3>候補から正解を探す</h3><span class="chip">'+(p.board.length-eliminated.size)+'件</span></div><p class="fine">各自の推理を聞き、違う候補を×で除外。正解だと思う候補をタップしてください。</p><div class="board '+(stage===1||stage===2?"wide":"")+'">'+p.board.map((_,i)=>candidateHTML(p,i)).join("")+'</div>'+btn("undo-all","除外をすべて戻す","ghost",eliminated.size?"":"disabled")+'</section><section class="confirmbar"><div class="row"><span class="label">選択した候補</span><strong>'+ (selected<0?"未選択":"候補 "+String.fromCharCode(65+selected))+'</strong></div>'+btn("submit","この候補で解錠","primary",selected<0?"disabled":"")+'</section></main>'}
 function pausedHTML(){return '<main class="narrow"><section class="panel result col"><span class="chip">一時停止中</span><h1>'+fmt(remaining())+'</h1><p class="muted">次の準備ができたら再開してください。</p>'+btn("resume","再開する","primary")+'</section></main>'}
 function resultHTML(){const win=outcome==="win",reason=outcome==="time"?"時間切れ":outcome==="faults"?"3回ミスしました":"すべての謎を解き明かしました！";return '<main class="narrow"><section class="panel result '+(win?"":"fail")+' col"><h1>'+(win?"MISSION CLEAR":"MISSION FAILED")+'</h1><p>'+reason+'</p><div class="score">'+stageDone+' / '+N+'</div><p class="muted">解除した謎　｜　ミス '+mistakes+'回　｜　残り '+fmt(remaining())+'</p></section><section class="panel col"><h2>結果を全員に共有</h2><div class="qrbox"><p class="muted">参加者がこのQRを標準カメラで読み取ると、各端末にも結果が表示されます。</p><canvas id="result-qr" aria-label="結果共有QRコード"></canvas>'+btn("copy-result","結果リンクをコピー","secondary")+'<div id="result-toast" class="toast" role="status"></div><details style="width:100%"><summary class="fine">結果リンクを表示</summary><input id="result-url" readonly value="'+esc(resultURL())+'" aria-label="結果共有リンク"></details></div></section><section class="panel col"><h2>謎の答え合わせ</h2><p class="fine">ゲームが終了したので、すべての手がかりと正解を確認できます。</p>'+game.puzzles.map((p,i)=>'<details class="reveal"><summary>第'+(i+1)+'問：'+STAGES[i].name+' — 正解 '+String.fromCharCode(65+p.answer)+'</summary><div class="panel">'+candidateBody(p,p.answer)+'</div>'+p.clues.map((ids,j)=>clueHTML(i,ids,j+1)).join("")+'</details>').join("")+'</section>'+btn("new","同じ設定でもう一度","primary")+btn("back-menu","設定に戻る","secondary")+'</main>'}
 function bad(){return '<main class="narrow"><section class="panel col"><h2>参加リンクを確認してください</h2><p class="muted">以前のバージョンのQR、またはリンクが不完全です。代表者に新しい専用QRを発行してもらってください。</p>'+btn("back-menu","トップへ","secondary")+'</section></main>'}
@@ -290,7 +314,7 @@ function leave(){game=null;participant=null;dialog=null;paused=null;if(location.
 function syncHash(){
  const result=parseResultToken(location.hash);
  if(result){sharedResult=result;rememberResult(location.hash);show("participant-result");return}
- if(location.hash){participant=parseToken(location.hash);roleStage=0;roleEliminated=new Set();if(participant){sharedResult=savedResult(participant.room);show(sharedResult?"participant-result":"participant")}else show("bad")}else show("menu")
+ if(location.hash){participant=parseToken(location.hash);roleStage=0;roleEliminated=Array.from({length:N},()=>new Set());if(participant){sharedResult=savedResult(participant.room);show(sharedResult?"participant-result":"participant")}else show("bad")}else show("menu")
 }
 async function copy(isResult=false){
  const url=isResult?resultURL():inviteURL(inviteSeat),t=$(isResult?"result-toast":"toast");
@@ -314,8 +338,8 @@ app.addEventListener("click",e=>{
  if(a==="copy-result"&&phase==="result"){copy(true);return}
  if(a==="begin"&&phase==="lobby"){if(invited.size<game.players-1){dialog="begin";render()}else begin();return}
  if(a==="role-stage"&&phase==="participant"&&v>=0&&v<N){roleStage=v;render();return}
- if(a==="role-eliminate"&&phase==="participant"&&roleStage===3&&v>=0&&v<participant.finalBoard.length){if(roleEliminated.has(v))roleEliminated.delete(v);else roleEliminated.add(v);render();return}
- if(a==="role-undo"&&phase==="participant"&&roleStage===3){roleEliminated.clear();render();return}
+ if(a==="role-eliminate"&&phase==="participant"&&v>=0&&v<participant.boards[roleStage].length){const g=roleEliminated[roleStage];if(g.has(v))g.delete(v);else g.add(v);render();return}
+ if(a==="role-undo"&&phase==="participant"){roleEliminated[roleStage].clear();render();return}
  if(a==="resume"&&phase==="paused"){deadline=Date.now()+paused;paused=null;show("active");return}
  if(phase!=="active"||!tick())return;
  if(a==="pause"){paused=remaining();show("paused");return}
